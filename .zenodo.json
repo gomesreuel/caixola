@@ -1,0 +1,25 @@
+{
+  "title": "Vinco: planejamento e construção de estruturas e bonecos de papelão",
+  "upload_type": "software",
+  "description": "<p>Aplicativo web gratuito para planejar e construir estruturas, bonecos e adereços de papelão, unindo matemática, física e arte. A pessoa parte de um de 39 modelos editáveis em 3D, ou do zero, muda as medidas e recebe a planificação com abas de cola, o plano de corte, o passo a passo e um PDF dos moldes em tamanho real ou em maquete.</p><p>O app mostra as contas de área, volume, ângulos e escala; estima peso, centro de gravidade, tombamento, vento e carga; e traz 11 encaixes, travas e reforços e 14 dobradiças, articulações e mecanismos animados, com moldes de teste. Inclui adereços de cena e folguedos e réplicas de estudo de matriz africana e indígena, com contexto, fontes e perguntas de pesquisa, a partir do catálogo do aplicativo Alinhavo.</p><p>Os valores de peso e resistência são estimativas para uso escolar, não ensaio técnico.</p><p>Acesse: https://gomesreuel.github.io/vinco/</p>",
+  "creators": [
+    {
+      "name": "Silva, Reuel Gomes da"
+    }
+  ],
+  "keywords": [
+    "papelão",
+    "planificação de sólidos",
+    "ensino de arte",
+    "ensino de matemática",
+    "ensino de física",
+    "teatro de bonecos",
+    "adereços cênicos",
+    "cultura afro-brasileira e indígena",
+    "Ensino Médio",
+    "aplicativo web"
+  ],
+  "language": "por",
+  "license": "MIT",
+  "notes": "Código sob licença MIT; textos e materiais didáticos sob CC BY-SA 4.0. Desenvolvido com mediação do Claude (Anthropic)."
+}

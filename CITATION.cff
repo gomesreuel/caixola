@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Se usar este aplicativo, cite-o assim."
+title: "Vinco: planejamento e construção de estruturas e bonecos de papelão"
+type: software
+authors:
+  - family-names: "Silva"
+    given-names: "Reuel Gomes da"
+    email: "reuel.aulas@gmail.com"
+license: MIT
+url: "https://gomesreuel.github.io/vinco/"
+repository-code: "https://github.com/gomesreuel/vinco"
+version: "1.0.0"
+date-released: "2026-12-30"
+keywords:
+  - papelão
+  - planificação de sólidos
+  - ensino de arte
+  - ensino de matemática
+  - ensino de física
+  - teatro de bonecos
+  - adereços cênicos
+  - cultura afro-brasileira e indígena
+  - Ensino Médio
+  - aplicativo web

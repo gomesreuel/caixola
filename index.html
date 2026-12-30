@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vinco: estruturas e bonecos de papelão</title>
+<meta name="description" content="Planeje e construa estruturas, bonecos e adereços de papelão: molde em tamanho real, encaixes, articulações e as contas de matemática e física de cada peça.">
+<meta name="theme-color" content="#d2a56c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Vinco: estruturas e bonecos de papelão">
+<meta property="og:description" content="Planeje e construa estruturas, bonecos e adereços de papelão: molde em tamanho real, encaixes, articulações e as contas de matemática e física de cada peça.">
+<meta property="og:url" content="https://gomesreuel.github.io/vinco/">
+<meta property="og:image" content="https://gomesreuel.github.io/vinco/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://gomesreuel.github.io/vinco/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="claude:search" content="Ferramenta em português para planejar e construir estruturas e bonecos de papelão. A pessoa escolhe um modelo (boneco gigante, robô, boi, farol, cenário, adereços como coroa e burrinha, ou réplicas de estudo de matriz africana e indígena), muda medidas em 3D, vê centro de gravidade e ponto de tombamento, abre a planificação, gera moldes com abas, compara encaixes, travas, dobradiças e mecanismos animados e baixa PDF em tamanho real ou maquete. Visual de caixa de papelão com letra estêncil. Também: gerador de moldes, planificador de sólidos.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Saira+Stencil+One&display=swap">
+<style>
+:root{color-scheme:light dark;--kraft:light-dark(#d2a56c,#33271b);--deep:light-dark(#b98a50,#241b12);--bg:light-dark(#fff,#1a140e);--ink:light-dark(#1d160e,#f3e3cc);--soft:light-dark(#5b4a36,#c3ab8c);--line:light-dark(#d9cbb8,#4a3a29);--field:light-dark(#f6efe5,#2a2017);--blue:light-dark(#1238b0,#9db4ff);--onblue:light-dark(#fff,#10173a);--bad:light-dark(#b3172b,#ff97a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:22px;line-height:1.15;margin:26px 0 8px}h2:first-child{margin-top:0}h3{font-size:17px;margin:16px 0 4px}
+button,select,input{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:8px 14px;border:1.5px solid var(--ink);background:transparent;border-radius:4px;font-weight:600;cursor:pointer}
+button.main{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input[type=number],input[type=text],select{min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--field);width:100%;font-size:16px}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue);flex:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.soft{color:var(--soft)}.small{font-size:14px}
+svg{display:block;max-width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--kraft);padding:10px max(16px,3vw);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+h1{font:400 34px/1 "Saira Stencil One",Impact,sans-serif}
+header input[type=text]{flex:1 1 150px;max-width:340px;background:transparent;border-color:transparent;border-bottom-color:var(--ink);border-radius:0;font-weight:600}
+.app{display:grid;grid-template-columns:minmax(0,1fr)}
+.stage{background:var(--kraft);position:sticky;top:0;z-index:5}
+#view{display:block;width:100%;height:40vh;min-height:250px;touch-action:none;cursor:grab}
+.over{position:absolute;top:8px;left:max(16px,3vw);right:16px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.over button{pointer-events:auto;min-height:40px;padding:4px 11px;font-size:14px;background:color-mix(in srgb,var(--kraft) 75%,transparent)}
+.over button[aria-pressed=true]{background:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--deep);padding:7px max(16px,3vw);gap:8px;font-size:13px;line-height:1.2}
+.stats b{display:block;font-size:19px}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:12px max(16px,3vw) 0}
+.tabs button{flex:none;border-color:transparent}
+.tabs button[aria-selected=true]{background:var(--ink)}
+#panel{padding:18px max(16px,3vw) 60px}
+@media(min-width:960px){.app{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.stage{height:100vh}.stage #view{height:calc(100vh - 52px)}}
+@media(max-width:959px){.over{position:static;padding:4px max(16px,3vw) 0;flex-wrap:nowrap;overflow-x:auto;pointer-events:auto}.over button{flex:none}#view{height:36vh}}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.parts button{display:flex;align-items:center;gap:7px;padding:6px 11px;font-weight:500;border-color:var(--line)}
+.dot{width:14px;height:14px;border-radius:50%;border:1px solid var(--ink);flex:none}
+.f{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 84px;gap:10px;align-items:center;margin:4px 0}
+.chk{display:flex;gap:9px;align-items:center;min-height:44px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.big{font-size:30px;font-weight:700;line-height:1.1}
+.calc{background:var(--field);padding:12px 14px;border-radius:4px;margin:8px 0;overflow-wrap:anywhere}
+.calc b{font-size:19px}
+.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.pc{border:1.5px solid var(--line);border-radius:4px;padding:10px}
+.pc svg,.sheet svg{width:100%;height:auto;max-height:300px;margin-top:6px}
+.cut{fill:var(--field);stroke:var(--ink);vector-effect:non-scaling-stroke;stroke-width:1.6}
+.fold{stroke:var(--blue);stroke-dasharray:5 4;vector-effect:non-scaling-stroke;stroke-width:1.5;fill:none}
+svg text{fill:var(--ink);font-family:Barlow,sans-serif;font-weight:600}
+.sheet .cut{fill:var(--kraft)}
+.sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pal button{padding:8px;text-align:left}.sw{display:flex;height:26px;margin-bottom:5px}.sw i{flex:1}
+.cols{display:flex;gap:6px;flex-wrap:wrap}.cols label{font-size:13px;text-align:center}.cols input{width:50px;height:44px;padding:2px;border:1.5px solid var(--line);background:none;display:block}
+.step{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.step.ok div{opacity:.55}
+dialog{border:0;border-radius:6px;background:var(--bg);color:var(--ink);width:min(760px,calc(100vw - 24px));max-height:88vh;padding:18px;overflow:auto}
+dialog::backdrop{background:#0009}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:12px 0}
+.mods button{padding:0 0 9px;overflow:hidden;text-align:left;font-weight:600}
+.mods img,.mods .ph{display:block;width:100%;aspect-ratio:1;background:#d2a56c;margin-bottom:7px}.mods span{padding:0 10px;display:block}
+.mods .small{font-weight:400}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:4px;z-index:20;max-width:90vw}
+details{margin:14px 0;border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;font-weight:600;min-height:36px}
+.no{color:var(--bad);font-weight:600}
+.encs{display:flex;gap:8px;overflow-x:auto;margin:10px 0 6px;padding:4px}
+.encs button{flex:none;width:122px;padding:0 0 8px;overflow:hidden;text-align:left;font-size:14px;line-height:1.2;display:flex;flex-direction:column}.encs img{width:100%;aspect-ratio:1;background:#d2a56c;margin-bottom:6px;display:block}.encs b,.encs span{padding:0 8px}.encs span{font-weight:400;font-size:13px}
+@media(min-width:960px){.tabs{flex-wrap:wrap;gap:2px}.tabs button{padding:8px 10px}.encs{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}.encs button{width:auto}}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0;font-size:14px}.lv b{display:block;font-size:17px}.niv{display:flex;gap:3px;margin-top:5px}.niv i{height:12px;flex:1;max-width:34px;background:var(--line)}.niv .on{background:var(--blue)}
+.ol{margin:4px 0;padding-left:22px}.ol li{margin:4px 0}[hidden]{display:none!important}
+</style>
+<header>
+<h1>Vinco</h1>
+<input type="text" id="nome" aria-label="Nome do projeto" maxlength="60">
+<div class="row">
+<button class="main" id="bMod">Modelos</button><button id="bProj">Salvos</button>
+<button id="bUn" aria-label="Desfazer" title="Desfazer">↶</button><button id="bRe" aria-label="Refazer" title="Refazer">↷</button>
+</div>
+</header>
+<div class="app">
+<section class="stage" aria-label="Modelo em 3D">
+<canvas id="view" aria-label="Modelo em 3D. Arraste para girar."></canvas>
+<div class="over">
+<button id="vPlay" hidden>Ver encaixando</button><button id="vCg" aria-pressed="true">Equilíbrio</button><button id="vSil" aria-pressed="false">Silhueta</button><button id="vHum" aria-pressed="false" title="Pessoa de 1,70 m para comparar">Pessoa</button><button id="vFit">Centralizar</button>
+</div>
+<div class="stats"><div>Altura<b id="sH"></b></div><div>Peso<b id="sM"></b></div><div>Folhas<b id="sF"></b></div><div><span id="sTl">Tomba com</span><b id="sT"></b></div></div>
+</section>
+<section>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="panel" role="tabpanel"></div>
+</section>
+</div>
+<footer style="background:var(--kraft);padding:18px max(16px,3vw);font-size:15px"><b>Vinco</b> 1.0.0, por Reuel Gomes da Silva. Ferramenta livre e gratuita, feita com mediação do Claude (Anthropic). Código MIT; textos CC BY-SA 4.0. <span id="doi"></span><br>
+<a style="color:inherit" href="https://gomesreuel.github.io/moda/">Todas as ferramentas do MODA</a> · <a style="color:inherit" href="https://gomesreuel.github.io/alinhavo/">Alinhavo</a> · <a style="color:inherit" href="https://github.com/gomesreuel/vinco">Código no GitHub</a> · reuel.aulas@gmail.com</footer>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<script id="geo">
+/* ===== Geometria e física (funções puras; medidas em cm, massa em kg) ===== */
+const G=9.81,rad=a=>a*Math.PI/180,deg=a=>a*180/Math.PI;
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a),unit=a=>mul(a,1/(len(a)||1));
+// Valores típicos de catálogo, arredondados. ECT = resistência de coluna (N/m).
+const MAT={
+ b:{nome:'Onda B, fino (3 mm)',t:.3,g:.42,ect:3900},
+ c:{nome:'Onda C, caixa comum (4 mm)',t:.4,g:.5,ect:4500},
+ bc:{nome:'Onda dupla (7 mm)',t:.7,g:.85,ect:7800},
+ tr:{nome:'Onda tripla (13 mm)',t:1.3,g:1.5,ect:14000}};
+const FORMAS={
+ ret:['Retângulo',()=>[[-.5,0],[.5,0],[.5,1],[-.5,1]]],
+ eli:['Elipse',()=>Array.from({length:28},(_,i)=>[Math.cos(i*Math.PI/14)/2,.5+Math.sin(i*Math.PI/14)/2])],
+ tri:['Triângulo',()=>[[-.5,0],[.5,0],[0,1]]],
+ esq:['Triângulo retângulo',()=>[[-.5,0],[.5,0],[-.5,1]]],
+ tra:['Trapézio',()=>[[-.36,0],[.36,0],[.5,1],[-.5,1]]],
+ cap:['Membro arredondado',()=>{const r=[];for(let i=0;i<=10;i++)r.push([Math.cos(Math.PI+i*Math.PI/10)/2,.13+Math.sin(Math.PI+i*Math.PI/10)*.13]);for(let i=0;i<=10;i++)r.push([Math.cos(i*Math.PI/10)/2,.87+Math.sin(i*Math.PI/10)*.13]);return r}],
+ fol:['Folha ou orelha',()=>{const r=[];for(let i=0;i<=12;i++)r.push([Math.sin(i*Math.PI/12)/2,i/12]);for(let i=11;i>0;i--)r.push([-Math.sin(i*Math.PI/12)/2,i/12]);return r}],
+ chi:['Chifre',()=>[[-.5,0],[-.05,0],[.25,.2],[.45,.45],[.5,.72],[.42,1],[.27,.75],[.05,.52],[-.25,.32]]],
+ mao:['Mão',()=>[[-.2,0],[.2,0],[.3,.25],[.5,.38],[.46,.5],[.28,.46],[.33,.88],[.2,.92],[.12,.58],[.08,1],[-.06,1],[-.08,.58],[-.17,.93],[-.3,.88],[-.22,.52],[-.42,.76],[-.5,.66],[-.32,.32]]],
+ est:['Estrela',()=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+Math.PI+i*Math.PI/5,r=i%2?.21:.52;return[Math.cos(a)*r*.96+0,.475+Math.sin(a)*r]}).reverse()],
+ asa:['Asa',()=>[[-.5,.1],[-.2,0],[-.1,.14],[.08,.03],[.14,.22],[.32,.15],[.34,.37],[.5,.36],[.48,.68],[.3,.93],[0,1],[-.3,.8],[-.45,.45]]]};
+const shoe=p=>{let s=0;p.forEach((a,i)=>{const b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]});return s/2};
+const perim=p=>p.reduce((s,a,i)=>s+len(sub(p[(i+1)%p.length],a)),0);
+// contorno da seção (sentido visto de fora, face 0 = frente)
+function ring(n,w,d){let p=[];for(let k=0;k<n;k++){const f=Math.PI/2+Math.PI/n-2*Math.PI*k/n;p.push([Math.cos(f),Math.sin(f)])}
+ const x=p.map(a=>a[0]),z=p.map(a=>a[1]),x0=Math.min(...x),x1=Math.max(...x),z0=Math.min(...z),z1=Math.max(...z);
+ return p.map(a=>[((a[0]-x0)/(x1-x0)-.5)*w,((a[1]-z0)/(z1-z0)-.5)*d])}
+const hole=q=>q.tipo=='chapa'&&q.fw>.3&&q.fh>.3&&q.fw<q.w&&q.fh<q.h?circ(0,q.h/2,.5,28).map(a=>[a[0]*q.fw,q.h/2+(a[1]-q.h/2)*q.fh]):null,cheio=q=>{const h=hole(q);return h?1-Math.abs(shoe(h)/shoe(plate(q))):1};
+const plate=q=>FORMAS[q.forma][1]().map(a=>[a[0]*q.w,a[1]*q.h]);
+function solid(q){const r=ring(q.n,q.w,q.d),tp=q.n==4?q.tp:q.tl,B=r.map(a=>[a[0],0,a[1]]),T=r.map(a=>[a[0]*q.tl/100,q.h,a[1]*tp/100]);
+ const W=B.map((b,i)=>{const j=(i+1)%q.n;return[b,B[j],T[j],T[i]]});return{B,T,W}}
+const topLen=q=>q.tl>0.5&&(q.n!=4||q.tp>.5);
+function nrm(f){let n=[0,0,0];for(let i=1;i<f.length-1;i++)n=add(n,cross(sub(f[i],f[0]),sub(f[i+1],f[0])));return unit(n)}
+const rot=(p,o,a,t)=>{const v=sub(p,o),c=Math.cos(t),s=Math.sin(t);return add(o,add(add(mul(v,c),mul(cross(a,v),s)),mul(a,dot(a,v)*(1-c))))};
+// faces do sólido; u=0 montado, u=1 planificado
+function faces(q,u=0){const{B,T,W}=solid(q),N=W.map(nrm),ang=(a,b,ax)=>Math.atan2(dot(cross(a,b),ax),dot(a,b));let F=W.map(f=>f.slice());
+ if(u)for(let k=q.n-1;k>0;k--){const ax=unit(sub(T[k],B[k])),t=u*ang(N[k],N[k-1],ax);for(let j=k;j<q.n;j++)F[j]=F[j].map(p=>rot(p,B[k],ax,t))}
+ const lid=(P,o,a,b,nn)=>{const ax=unit(sub(b,a)),t=u*ang(nn,N[0],ax);return u?P.map(p=>rot(p,a,ax,t)):P.slice()};
+ if(q.fundo)F.push(lid(B,0,B[0],B[1],[0,-1,0]));
+ if(q.tampa&&topLen(q))F.push(lid(T,0,T[0],T[1],[0,1,0]));return F}
+function xf(q,p,m){let[x,y,z]=p,c,s,a;
+ a=rad(q.rx||0);c=Math.cos(a);s=Math.sin(a);[y,z]=[y*c-z*s,y*s+z*c];
+ a=rad(q.rz||0);c=Math.cos(a);s=Math.sin(a);[x,y]=[x*c-y*s,x*s+y*c];
+ a=rad(q.ry||0);c=Math.cos(a);s=Math.sin(a);[x,z]=[x*c+z*s,-x*s+z*c];
+ x+=q.x;return[m?-x:x,y+q.y,z+q.z]}
+const copies=q=>q.par?[0,1]:[0];
+const thick=(q,P)=>MAT[P.mat].t*(q.cam||1);
+function wfaces(q,m){return(q.tipo=='chapa'?[plate(q).map(a=>[a[0],a[1],0])]:faces(q)).map(f=>f.map(p=>xf(q,p,m)))}
+const surf=q=>q.tipo=='chapa'?Math.abs(shoe(plate(q)))*cheio(q)*q.cam:faces(q).reduce((s,f)=>s+area3(f),0);
+function area3(f){let n=[0,0,0];for(let i=1;i<f.length-1;i++)n=add(n,cross(sub(f[i],f[0]),sub(f[i+1],f[0])));return len(n)/2}
+function cen3(f){const n=nrm(f);let A=0,c=[0,0,0];for(let i=1;i<f.length-1;i++){const a=dot(cross(sub(f[i],f[0]),sub(f[i+1],f[0])),n)/2;A+=a;c=add(c,mul(add(add(f[0],f[i]),f[i+1]),a/3))}return A?mul(c,1/A):f[0]}
+function hull(p){p=p.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),h=[];
+ for(const s of[p,p.slice().reverse()]){const l=[];for(const a of s){while(l.length>1&&cr(l[l.length-2],l[l.length-1],a)<=1e-9)l.pop();l.push(a)}l.pop();h.push(...l)}return h}
+function physics(P){let A=0,c=[0,0,0],lo=1e9,hi=-1e9,pts=[];
+ for(const q of P.partes)for(const m of copies(q))for(const f of wfaces(q,m)){const a=area3(f)*(q.cam||1)*cheio(q);A+=a;c=add(c,mul(cen3(f),a));for(const p of f){pts.push(p);lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])}}
+ const rho=(MAT[P.mat].g+(P.rev||0)/1000)/1e4,mp=A*rho,L=P.lastro||0;c=mul(c,1/(A||1));
+ const hp=hull(pts.filter(p=>p[1]<lo+.6).map(p=>[p[0],p[2]]));
+ let hc=[0,0];if(hp.length){const x=hp.map(p=>p[0]),z=hp.map(p=>p[1]);hc=[(Math.min(...x)+Math.max(...x))/2,(Math.min(...z)+Math.max(...z))/2]}
+ const tip=M=>{const m=mp+M,cg=[(c[0]*mp+hc[0]*M)/m,(c[1]*mp+(lo+2)*M)/m,(c[2]*mp+hc[1]*M)/m];let best=1e9,e=null;
+  if(hp.length>2)hp.forEach((a,i)=>{const b=hp[(i+1)%hp.length],d=sub(b,a),l=len(d),dist=(d[0]*(cg[2]-a[1])-d[1]*(cg[0]-a[0]))/l;if(dist<best){best=dist;e={a,b,n:[d[1]/l,-d[0]/l]}}});else best=0;
+  let dz=1e9;if(hp.length>2)hp.forEach((a,i)=>{const b=hp[(i+1)%hp.length],d=sub(b,a),l=len(d),nz=Math.abs(d[0]/l);if(nz>.7)dz=Math.min(dz,((d[0]*(cg[2]-a[1])-d[1]*(cg[0]-a[0]))/l)/nz)});
+  return{m,cg,dist:best,edge:e,dz,ang:deg(Math.atan2(best,cg[1]-lo))}};
+ const r=tip(L);let need=0;if(tip(0).ang<15&&hp.length>2){for(need=.1;need<200&&tip(need).ang<15;)need+=need<5?.1:1}
+ return{...r,area:A,mp,lo,hi,H:hi-lo,hull:hp,need,push:r.m*G*Math.max(0,r.dist)/((hi-lo)||1)}}
+// McKee simplificada: BCT = 5,87 · ECT · √(perímetro · espessura)
+function column(q,P){const p=perim(ring(q.n,q.w,q.d))/100,m=MAT[P.mat],t=m.t/100;return{p,t,ect:m.ect,N:5.87*m.ect*Math.sqrt(p*t)}}
+/* ----- Moldes ----- */
+function clip(poly,ax,v,keepLess){const r=[],ins=p=>keepLess?p[ax]<=v+1e-9:p[ax]>=v-1e-9;poly.forEach((a,i)=>{const b=poly[(i+1)%poly.length],A=ins(a),B=ins(b);if(A)r.push(a);if(A!=B){const t=(v-a[ax])/(b[ax]-a[ax]);r.push(add(a,mul(sub(b,a),t)))}});return r}
+function box(p){const x=p.map(a=>a[0]),y=p.map(a=>a[1]);return[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]}
+function norm(pc){const b=box(pc.cut),mv=a=>[a[0]-b[0],a[1]-b[1]];pc.cut=pc.cut.map(mv);pc.fold=(pc.fold||[]).map(l=>l.map(mv));pc.lab=(pc.lab||[]).map(l=>({...l,p:mv(l.p)}));if(pc.hole)pc.hole=pc.hole.map(mv);pc.w=b[2]-b[0];pc.h=b[3]-b[1];return pc}
+function net(q,i0,k,tab){const{B,T,W}=solid(q),bs=[[0,0]],ts=[];ts.push([0,len(sub(T[i0%q.n],B[i0%q.n]))]);
+ for(let i=0;i<k;i++){const[b0,b1,t1,t0]=W[(i0+i)%q.n],e=unit(sub(t0,b0)),E=unit(sub(ts[i],bs[i])),N=[E[1],-E[0]],pl=p=>{const v=sub(p,b0),al=dot(v,e),pp=len(sub(v,mul(e,al)));return add(bs[i],add(mul(E,al),mul(N,pp)))};bs.push(pl(b1));ts.push(pl(t1))}
+ let v=[0,0];for(let i=0;i<k;i++)v=add(v,sub(add(ts[i],ts[i+1]),add(bs[i],bs[i+1])));const a=Math.PI/2-Math.atan2(v[1],v[0]),c=Math.cos(a),s=Math.sin(a),R=p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c],b=bs.map(R),t=ts.map(R);
+ const cut=[],fold=[],lab=[],tb=(a,b,on)=>{cut.push(a);const l=len(sub(b,a));if(!on||l<.6)return;const d=unit(sub(b,a)),n=[d[1],-d[0]],ins=Math.min(tab*.7,l*.25),dep=Math.min(tab,l*.45);cut.push(add(a,add(mul(d,ins),mul(n,dep))),add(b,add(mul(d,-ins),mul(n,dep))));fold.push([a,b])};
+ const top=topLen(q);for(let i=0;i<k;i++)tb(b[i],b[i+1],q.fundo);tb(b[k],t[k],true);for(let i=k;i>0;i--)tb(t[i],t[i-1],q.tampa&&top);cut.push(t[0]);
+ for(let i=1;i<k;i++)fold.push([b[i],t[i]]);
+ const nm=q.n==4?['frente','direita','costas','esquerda']:null;for(let i=0;i<k;i++)lab.push({p:mul(add(add(b[i],b[i+1]),add(t[i],t[i+1])),.25),s:nm?nm[(i0+i)%4]:String((i0+i)%q.n+1),w:Math.max(.1,len(sub(b[i+1],b[i])))});
+ const dim=[];for(let i=0;i<k;i++){dim.push([b[i],b[i+1]]);if(len(sub(t[i+1],t[i]))>.5)dim.push([t[i],t[i+1]])}dim.push([b[0],t[0]]);
+ for(const[a,z]of dim){const l=len(sub(z,a));if(!lab.some(o=>o.dim&&Math.abs(o.dim-l)<.05))lab.push({p:mul(add(a,z),.5),dim:l})}
+ return norm({cut,fold,lab,dir:true})}
+function flat(poly,dims){const lab=[];if(dims)poly.forEach((a,i)=>{const b=poly[(i+1)%poly.length],l=len(sub(b,a));if(!lab.some(o=>Math.abs(o.dim-l)<.05))lab.push({p:mul(add(a,b),.5),dim:l})});return norm({cut:poly.slice(),lab})}
+function pieces(P,W,H,tab){const out=[],fit=p=>(p.w<=W&&p.h<=H)||(!p.dir&&p.h<=W&&p.w<=H);
+ const put=(pc,q,nome,qtd)=>{if(fit(pc)){out.push({...pc,q,nome,qtd});return}
+  const nx=Math.ceil(pc.w/W-1e-6),ny=Math.ceil(pc.h/H-1e-6);let k=0;const base=pc.core||pc.cut;const b=box(base),sw=(b[2]-b[0])/nx,sh=(b[3]-b[1])/ny,tot=nx*ny;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let p=base;p=clip(p,0,b[0]+i*sw,false);p=clip(p,0,b[0]+(i+1)*sw,true);p=clip(p,1,b[1]+j*sh,false);p=clip(p,1,b[1]+(j+1)*sh,true);k++;if(p.length>2&&Math.abs(shoe(p))>.5)out.push({...flat(p,p.length<9),q,nome:nome+' · parte '+k+' de '+tot,qtd,emenda:true,dir:pc.dir})}};
+ for(const q of P.partes){const m=q.par?2:1;
+  if(q.tipo=='chapa'){const p=plate(q);const hl=hole(q),fp=flat(p,p.length<6),b0=box(p);if(hl){fp.hole=hl.map(a=>[a[0]-b0[0],a[1]-b0[1]]);fp.lab.push({p:[fp.w/2,fp.h/2],s:'furo '+fm(q.fw)+' × '+fm(q.fh),w:q.fw})}put({...fp,round:p.length>=6},q,q.nome,m*q.cam);continue}
+  let done=false;for(let g=1;g<=q.n&&!done;g++){const sz=Math.ceil(q.n/g),L=[];for(let i=0;i<q.n;i+=sz)L.push(net(q,i,Math.min(sz,q.n-i),tab));
+   if(L.every(fit)){L.forEach((pc,i)=>put(pc,q,q.nome+' · parede'+(L.length>1?' '+(i+1)+' de '+L.length:''),m));done=true}}
+  if(!done)for(let i=0;i<q.n;i++){const pc=net(q,i,1,0.001);put(pc,q,q.nome+' · face '+(i+1),m)}
+  const{B,T}=solid(q),up=r=>r.map(a=>[a[0],-a[2]]);
+  if(q.fundo)put(flat(up(B),q.n<13),q,q.nome+' · fundo',m);if(q.tampa&&topLen(q))put(flat(up(T),q.n<13),q,q.nome+' · tampa',m)}
+ return out}
+function pack(pcs,W,H,gap){const L=[];pcs.forEach((p,i)=>{for(let k=0;k<p.qtd;k++){let r=0,w=p.w,h=p.h;if(!p.dir&&(w>W||h>H||(h>w&&w<=H&&h<=W))){r=1;w=p.h;h=p.w}L.push({p,i,r,w,h})}});
+ L.sort((a,b)=>b.h-a.h||b.w-a.w);const S=[];
+ for(const o of L){let ok=false;for(const s of S){for(const f of s.sh)if(o.h<=f.h+.01&&f.x+o.w<=W+.01){o.x=f.x;o.y=f.y;f.x+=o.w+gap;s.it.push(o);ok=true;break}
+   if(!ok&&s.y+o.h<=H+.01){s.sh.push({y:s.y,h:o.h,x:o.w+gap});o.x=0;o.y=s.y;s.y+=o.h+gap;s.it.push(o);ok=true}if(ok)break}
+  if(!ok){o.x=0;o.y=0;S.push({y:o.h+gap,sh:[{y:0,h:o.h,x:o.w+gap}],it:[o]})}}
+ return S}
+function scaleP(P,k){const Q=JSON.parse(JSON.stringify(P));for(const q of Q.partes)for(const c of['w','d','h','x','y','z','fw','fh'])if(q[c]!=null)q[c]*=k;return Q}
+/* ----- Modelos ----- */
+const s=(nome,n,w,d,h,tl,x,y,z,c,o={})=>({tipo:'solido',nome,n,w,d,h,tl,tp:tl,x,y,z,c,rx:0,ry:0,rz:0,fundo:true,tampa:true,par:false,...o});
+const p=(nome,forma,w,h,x,y,z,c,o={})=>({tipo:'chapa',nome,forma,w,h,cam:1,x,y,z,c,rx:0,ry:0,rz:0,par:false,...o});
+const ab={fundo:false,tampa:false},pr={par:true};
+const MODELOS={
+ gigante:['Boneco gigante','Cortejo; pessoa dentro',()=>[
+  s('Saia',8,90,80,95,60,0,0,0,1,ab),s('Tronco',8,54,48,55,115,0,95,0,0,ab),s('Pescoço',8,20,20,10,100,0,150,0,2,ab),
+  s('Cabeça',8,48,46,55,80,0,160,0,2,{cabeca:true}),p('Aba do chapéu','eli',72,72,0,215,-36,3,{rx:90}),s('Copa do chapéu',8,38,37,18,85,0,215.5,0,0,{fundo:false}),
+  p('Olho','eli',9,11,10,186,21.4,4,{par:true,rx:-5}),p('Pupila','eli',4,5,10,189,21.9,5,{par:true,rx:-5}),s('Nariz',4,8,8,15,35,0,176,22,1),p('Boca','eli',20,6,0,166,23,3,{rx:-5}),
+  s('Braço',6,13,13,62,115,32,146,0,0,{...ab,...pr,rz:-160}),p('Mão','mao',17,21,53,89,0,2,{...pr,rz:-160,cam:2})]],
+ robo:['Robô de caixas','Primeiro projeto',()=>[
+  s('Pé',4,17,25,6,100,12,0,3,5,pr),s('Perna',4,14,15,30,100,12,6,0,1,pr),s('Tronco',4,46,28,42,100,0,36,0,0),s('Pescoço',8,13,13,5,100,0,78,0,5,ab),
+  s('Cabeça',4,34,28,26,100,0,83,0,1,{cabeca:true}),s('Antena',6,3,3,14,60,0,109,0,3),p('Olho','eli',9,9,8,95,14.1,4,pr),p('Pupila','eli',4,4,8,97.5,14.6,5,pr),p('Boca','ret',17,4,0,87,14.1,3),p('Painel','ret',26,17,0,51,14.1,4),p('Estrela do painel','est',10,10,0,54.5,14.6,3),
+  s('Braço',4,10,11,33,100,28.5,75,0,1,{...pr,rz:-170}),s('Mão',4,13,13,10,80,34.3,42.5,0,3,{...pr,rz:-170})]],
+ boi:['Boi de folguedo','Corpo em octógono',()=>[
+  s('Perna da frente',4,12,12,43,110,13,0,30,5,pr),s('Perna de trás',4,12,12,43,110,13,0,-32,5,pr),s('Corpo',8,46,44,90,92,0,60,-45,0,{rx:90}),
+  s('Cabeça',4,27,25,38,58,0,72,40,0,{rx:112,cabeca:true}),p('Focinho','eli',16,13,0,52.5,75.6,2,{rx:22}),p('Chifre','chi',18,30,9,80,44,4,{...pr,rz:-30,cam:2}),p('Orelha','fol',9,18,12,76,44,1,{...pr,rz:-85}),
+  p('Olho','eli',6,7,11.6,65,53,4,{...pr,ry:90}),p('Estrela do lombo','est',18,18,22.6,51,-4,3,{...pr,ry:90}),p('Barra da saia','ret',86,12,22.8,34,0,1,{...pr,ry:90}),s('Rabo',3,4,4,42,60,0,68,-44,3,{rx:-160})]],
+ girafa:['Girafa','Pescoço e equilíbrio',()=>[
+  s('Perna da frente',4,8,8,62,120,9,0,20,0,pr),s('Perna de trás',4,8,8,62,120,9,0,-23,0,pr),s('Corpo',8,30,30,62,92,0,72,-31,0,{rx:90}),s('Pescoço',6,17,17,88,62,0,76,20,0,{rx:15}),
+  s('Cabeça',4,15,14,28,62,0,164,37,0,{rx:100,cabeca:true}),s('Chifrinho',6,2.5,2.5,10,130,4,169,41,1,pr),p('Orelha','fol',6,12,6,166,40,2,{...pr,rz:-65}),p('Olho','eli',4,4.5,6.6,162,49,5,{...pr,ry:90}),
+  p('Mancha grande','eli',18,13,14.9,65,-12,1,{...pr,ry:90}),p('Mancha pequena','eli',12,10,14.9,69,12,1,{...pr,ry:90}),s('Rabo',3,3,3,30,60,0,78,-31,1,{rx:-165})]],
+ vara:['Boneco de vara','Plano e articulado',()=>[
+  p('Vara','ret',2.5,48,0,-24,-.6,5,{cam:2}),p('Perna','cap',5,17,3.6,0,-.4,1,{...pr,rz:180,y:19}),p('Tronco','tra',14,20,0,17,0,0,{cam:2}),p('Cabeça','eli',13,15,0,37,0,2,{cabeca:true}),p('Chapéu','tri',17,11,0,49,.5,3),
+  p('Braço','cap',4,12,6,35,.9,0,{...pr,rz:-125}),p('Antebraço','cap',3.6,11,15,28.6,1.4,2,{...pr,rz:-35}),p('Olho','eli',2,2.5,2.8,44,.5,5,pr),p('Boca','eli',5,1.5,0,40,.5,3)],{mao:true}],
+ farol:['Farol','Torre em octógono',()=>[
+  s('Base',8,64,64,24,88,0,0,0,5),s('Torre',8,48,48,92,68,0,24,0,4),s('Varanda',8,44,44,5,110,0,116,0,3),s('Lanterna',8,24,24,20,100,0,121,0,1),s('Telhado',8,36,36,20,0,0,141,0,3,{tampa:false}),
+  p('Porta','ret',13,26,0,24,24.2,3,{rx:-4.8}),p('Janela alta','eli',9,13,0,82,19.4,1,{rx:-4.8}),p('Janela baixa','eli',9,13,0,58,21.3,1,{rx:-4.8})]],
+ arco:['Arco de aduelas','Peças que se travam',()=>{const N=9,R=50,e=17,t=Math.PI/N,r=[];for(let i=0;i<=(N-1)/2;i++){const a=t*(i+.5),m=i==(N-1)/2;r.push({...s(m?'Pedra-chave':'Aduela '+(i+1),4,+(2*R*Math.tan(t/2)).toFixed(2),26,e,+(100*(R+e)/R).toFixed(1),+(R*Math.cos(a)).toFixed(2),+(R*Math.sin(a)).toFixed(2),0,m?3:i%2,{rz:+(deg(a)-90).toFixed(2),par:!m}),tp:100})}return r}],
+ fachada:['Fachada de cenário','Painel com mão-francesa',()=>[
+  p('Parede','ret',118,150,0,0,0,0,{cam:2}),p('Empena','tri',118,42,0,150,0,1,{cam:2}),p('Porta','ret',28,66,0,0,1,3),p('Janela','ret',22,32,36,78,1,4,pr),p('Peitoril','ret',28,5,36,73,1.4,3,pr),p('Óculo','eli',15,15,0,158,1,4),
+  p('Mão-francesa','esq',50,120,42,0,-25.2,5,{...pr,ry:90,cam:2}),s('Caixa de lastro',4,76,18,10,100,0,0,-40,5)]],
+ pedestal:['Pedestal','Coluna para exposição',()=>[s('Base',4,50,50,10,100,0,0,0,1),s('Coluna',8,36,36,80,100,0,10,0,0),s('Tampo',4,50,50,6,100,0,90,0,1)]],
+ vazio:['Começar do zero','Uma caixa',()=>[s('Caixa',4,30,30,30,100,0,0,0,0)]]};
+const PAL={Frevo:['#1f5fbf','#e3261f','#c98a5b','#f5b81c','#fff7e8','#1d1a18'],Guerreiro:['#a3174f','#1b8a7a','#b97849','#f0a51e','#fdf3df','#26153a'],Barro:['#b5562f','#7d3a22','#d79a6b','#e8c08a','#f6e6cf','#33201a'],Litoral:['#1c8fa6','#f0745a','#d8a074','#f7c948','#ffffff','#143642'],Noite:['#35307a','#d43f7d','#a9744f','#f3b13d','#f2ecff','#15122b'],Kraft:['#c1935a','#a87842','#d6b07c','#8a5e30','#ecd9ba','#3a2917']};
+/* ===== Encaixes: cada peça é um contorno (cm) com furos e uma posição p(u); u=0 solto, u=1 encaixado ===== */
+const rc=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],circ=(x,y,r,n=20)=>Array.from({length:n},(_,i)=>[x+r*Math.cos(i*2*Math.PI/n),y+r*Math.sin(i*2*Math.PI/n)]);
+const fase=(u,a,b)=>{const v=Math.min(1,Math.max(0,(u-a)/(b-a)));return v*v*(3-2*v)};
+const ENC={
+cruz:{nome:'Fenda cruzada',tipo:'Encaixe',forca:[1,2],solta:'Sim',uso:'Pés de figuras planas, árvores, animais em placas, bases em X.',
+ passos:['Marque o meio da altura nas duas peças.','Corte uma fenda de cima até o meio e, na outra peça, de baixo até o meio.','Deslize uma na outra até as bordas ficarem alinhadas.'],
+ conta:(t,w)=>`Profundidade = altura ÷ 2 = 10 ÷ 2 = <b>5 cm</b>`,fis:'Na fenda sobra metade da altura. Como a rigidez à flexão cresce com o cubo da altura, ali a placa fica com 1/8 da rigidez. Não ponha a fenda onde há mais carga.',
+ pecas:(t,w)=>[{n:'Peça A',c:0,o:[[-6,0],[6,0],[6,10],[w/2,10],[w/2,5],[-w/2,5],[-w/2,10],[-6,10]],p:u=>({})},
+  {n:'Peça B',c:1,o:[[-6,0],[-w/2,0],[-w/2,5],[w/2,5],[w/2,0],[6,0],[6,10],[-6,10]],p:u=>({y:(1-u)*11,ry:90})}]},
+aba:{nome:'Aba e fenda',tipo:'Encaixe',forca:[1,2],solta:'Sim',uso:'Prender parede em base, orelha em cabeça, divisória em caixa.',
+ passos:['Deixe uma aba na borda da peça que fica em pé.','Corte na outra uma fenda com o comprimento da aba.','Enfie a aba. Uma gota de cola por baixo torna a união permanente.'],
+ conta:(t,w)=>`Comprimento da aba = espessura da base = <b>${fm(t)} cm</b>`,fis:'A aba impede que a peça escorregue para os lados, mas só o atrito segura para cima. Se houver puxão, use a flecha ou a cunha.',
+ pecas:(t,w)=>[{n:'Base com fenda',c:0,o:rc(-7,-5,7,5),h:[rc(-2.5,-w/2,2.5,w/2)],p:u=>({rx:90})},
+  {n:'Peça com aba',c:1,o:[[-5,0],[-2.45,0],[-2.45,-t],[2.45,-t],[2.45,0],[5,0],[5,8],[-5,8]],p:u=>({y:t/2+(1-u)*6})}]},
+dedos:{nome:'Dentes de canto',tipo:'Encaixe',forca:[2,3],solta:'Com cola, não',uso:'Cantos de caixas, pedestais e cabeças quadradas.',
+ passos:['Divida a altura em um número ímpar de partes iguais.','Recorte partes alternadas nas duas bordas; o que sai de uma fica na outra.','Junte em ângulo reto e cole por dentro.'],
+ conta:(t,w)=>`Dente: 10 ÷ 5 = <b>2 cm</b> de altura · recorte = espessura = <b>${fm(t)} cm</b>`,fis:'Os dentes aumentam a área de contato e travam o canto. O esforço se divide entre todos eles.',
+ pecas:(t,w)=>{const a=[[0,0]],b=[];for(let i=0;i<5;i++){const x=i%2?9-t:9;a.push([x,i*2],[x,i*2+2])}a.push([0,10]);b.push([9,0],[9,10]);for(let i=4;i>=0;i--){const x=i%2?-t/2:t/2;b.push([x,i*2+2],[x,i*2])}return[{n:'Lado A',c:0,o:a,p:u=>({})},{n:'Lado B',c:1,o:b,p:u=>({x:9-t/2+(1-u)*6,ry:90})}]}},
+rabo:{nome:'Rabo de andorinha',tipo:'Encaixe',forca:[2,1],solta:'Sim',uso:'Emendar folhas para fazer painéis e peças maiores que o papelão.',
+ passos:['Risque os dentes numa folha: mais largos na ponta que no pescoço.','Use a peça cortada como molde para riscar a outra.','Encaixe de cima para baixo e cole uma tira por trás.'],
+ conta:(t,w)=>`Ponta 3 cm, pescoço 1,8 cm: cada lado prende <b>0,6 cm</b>`,fis:'A forma em cunha impede separar as folhas puxando no plano. Mas a emenda dobra fácil: a tira de trás resolve isso.',
+ pecas:(t,w)=>{const d=[[0,1.6],[2,1],[2,4],[0,3.4],[0,6.6],[2,6],[2,9],[0,8.4]];return[{n:'Folha A',c:0,o:[[-8,0],[0,0],...d,[0,10],[-8,10]],p:u=>({})},{n:'Folha B',c:1,o:[[9,0],[9,10],[0,10],...d.slice().reverse(),[0,0]],p:u=>({z:(1-u)*6})}]}},
+disco:{nome:'Disco conector',tipo:'Encaixe',forca:[1,2],solta:'Sim',uso:'Montagens livres: esculturas, cidades e cenários que mudam a cada aula.',
+ passos:['Corte discos de 6 cm com quatro fendas, uma a cada 90°.','Faça uma fenda igual no meio da borda de cada placa.','Una as placas pelo disco. Seis fendas, a cada 60°, permitem outros ângulos.'],
+ conta:(t,w)=>`Fendas a cada 360° ÷ 4 = <b>90°</b> · fundo = raio ÷ 2 = <b>1,5 cm</b>`,fis:'Um disco só deixa as placas girarem. Com dois discos, um em cima e outro embaixo, a união fica firme.',
+ pecas:(t,w)=>{const D=[];for(let q=0;q<4;q++){const a=q*Math.PI/2,R=(x,y)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)],f0=Math.asin(w/6);D.push(R(3*Math.cos(f0),-w/2),R(1.5,-w/2),R(1.5,w/2),R(3*Math.cos(f0),w/2));for(let i=1;i<8;i++){const f1=f0+(Math.PI/2-2*f0)*i/8;D.push(R(3*Math.cos(f1),3*Math.sin(f1)))}}
+  const o=[[1.5,-4],[9,-4],[9,4],[1.5,4],[1.5,w/2],[3,w/2],[3,-w/2],[1.5,-w/2]];return[{n:'Disco',c:2,o:D,p:u=>({rx:90})},...[0,180,90].map((r,i)=>({n:'Placa',q:i?0:3,c:i==2?1:0,o,p:u=>({ry:r,x:Math.cos(rad(r))*(1-u)*5,z:-Math.sin(rad(r))*(1-u)*5})}))]}},
+flecha:{nome:'Aba em flecha',tipo:'Trava',forca:[2,1],solta:'Com cuidado',uso:'Máscaras, coroas, asas e caudas que não podem escapar.',
+ passos:['Desenhe a aba com ponta de flecha e pescoço estreito.','Corte a fenda pouco maior que o pescoço.','Dobre as pontas da flecha, passe pela fenda e abra do outro lado.'],
+ conta:(t,w)=>`Pescoço 3 < fenda 3,4 < flecha 5 cm: cada lado prende <b>0,8 cm</b>`,fis:'A flecha entra dobrada e sai aberta. Ao puxar, as pontas apoiam na base e a força se espalha.',
+ pecas:(t,w)=>[{n:'Base com fenda',c:0,o:rc(-7,-5,7,5),h:[rc(-1.7,-w/2,1.7,w/2)],p:u=>({rx:90})},
+  {n:'Peça com flecha',c:1,o:[[-5,0],[-1.5,0],[-1.5,-t-.1],[-2.5,-t-.1],[0,-t-3],[2.5,-t-.1],[1.5,-t-.1],[1.5,0],[5,0],[5,7],[-5,7]],f:[[[-1.5,-t-.1],[-1.5,-t-1.3]],[[1.5,-t-.1],[1.5,-t-1.3]]],p:u=>({y:t/2+(1-u)*7})}]},
+cunha:{nome:'Espiga com cunha',tipo:'Trava',forca:[3,3],solta:'Sim',uso:'Estruturas grandes que viajam desmontadas: biombos, estantes, cenários.',
+ passos:['Passe a espiga pela fenda da parede, deixando sobrar 4 cm.','Abra um furo na espiga, começando um pouco dentro da parede.','Desça a cunha até ela apertar a parede.'],
+ conta:(t,w)=>`Inclinação da cunha: tan α = 0,8 ÷ 6 → <b>α ≈ 7,6°</b>`,fis:'Quanto mais a cunha desce, mais puxa a espiga. Ela não volta sozinha porque o ângulo é pequeno e o atrito vence. Faça a cunha com duas ou três camadas em peças grandes.',
+ pecas:(t,w)=>[{n:'Parede com fenda',c:0,o:rc(-6,-5,6,6),h:[rc(-2.05,-w/2,2.05,w/2)],p:u=>({ry:90})},
+  {n:'Prateleira com espiga',c:1,o:[[-8,-4],[-t/2,-4],[-t/2,-2],[4,-2],[4,2],[-t/2,2],[-t/2,4],[-8,4]],h:[rc(t/2-.2,-w/2,t/2+1.47,w/2)],p:u=>({rx:90,x:-(1-fase(u,0,.55))*7})},
+  {n:'Cunha',c:2,o:[[t/2,-2.5],[t/2+1.1,-2.5],[t/2+1.9,3.5],[t/2,3.5]],p:u=>({y:(1-fase(u,.6,1))*7})}]},
+tampa:{nome:'Tampa de enfiar',tipo:'Trava',forca:[1,2],solta:'Sim',uso:'Caixas que abrem: baús, corpo de boneco com acesso por dentro, lastro.',
+ passos:['Prolongue a parede de trás com a tampa e, depois dela, uma aba de 2,5 cm.','Vinque as duas linhas e estreite a ponta da aba.','Dobre a aba e enfie por dentro da parede da frente.'],
+ conta:(t,w)=>`Tampa = 8 − 1,5 × espessura = <b>${fm(8-1.5*t)} cm</b>`,fis:'A aba quer voltar à posição reta. Essa força de mola a empurra contra a parede, e o atrito mantém a tampa fechada.',
+ pecas:(t,w)=>{const L=8-1.5*t,a=u=>-25+115*fase(u,.35,1),b=u=>a(u)+88*fase(u,0,.4);return[{n:'Frente',c:0,o:rc(-5,0,5,7),p:u=>({z:4-t/2})},{n:'Costas',c:0,o:rc(-5,0,5,7),p:u=>({z:-4+t/2}),nm:1},{n:'Lado',q:2,c:0,o:rc(-4+t,0,4-t,7),p:u=>({x:5-t/2,ry:90})},{n:'Lado',q:0,c:0,o:rc(-4+t,0,4-t,7),p:u=>({x:-5+t/2,ry:90})},
+  {n:'Fundo',c:0,o:rc(-5+t,-4+t,5-t,4-t),p:u=>({y:t/2,rx:90})},{n:'Tampa',nm:1,c:1,o:rc(-5,0,5,L),p:u=>({y:7+t/2,z:-4+t/2,rx:a(u)})},{n:'Aba',nm:1,c:2,o:[[-4.4,0],[4.4,0],[3.6,2.5],[-3.6,2.5]],p:u=>({y:7+t/2+L*Math.cos(rad(a(u))),z:-4+t/2+L*Math.sin(rad(a(u))),rx:b(u)})},
+  {n:'Costas com tampa e aba',so:1,o:[[-5,0],[5,0],[5,7+L],[4.4,7+L],[3.6,9.5+L],[-3.6,9.5+L],[-4.4,7+L],[-5,7+L]],f:[[[-5,7],[5,7]],[[-4.4,7+L],[4.4,7+L]]]}]}},
+grade:{nome:'Grade interna',tipo:'Reforço',forca:[1,3],solta:'Sim',uso:'Dentro de colunas, pedestais e bases que recebem peso.',
+ passos:['Corte quatro tiras da altura do interior da peça.','Faça duas meias fendas em cada tira, na mesma distância.','Cruze as tiras e coloque a grade dentro da caixa.'],
+ conta:(t,w)=>`4 tiras × 12 × 8 = <b>384 cm²</b> de papelão a mais`,fis:'As paredes finas cedem por flambagem, isto é, dobram de lado. A grade divide a largura livre em três e as impede de dobrar. Mantenha as ondas na vertical.',
+ pecas:(t,w)=>{const c=[-2.5,2.5],A=[[-6,0],[6,0],[6,8]],B=[[6,8],[-6,8],[-6,0]];for(const x of[2.5,-2.5])A.push([x+w/2,8],[x+w/2,4],[x-w/2,4],[x-w/2,8]);A.push([-6,8]);for(const x of c)B.push([x-w/2,0],[x-w/2,4],[x+w/2,4],[x+w/2,0]);B.push([6,0]);
+  return[...c.map((z,i)=>({n:'Tira A',q:i?0:2,c:0,o:A,p:u=>({z})})),...c.map((x,i)=>({n:'Tira B',q:i?0:2,c:1,o:B,p:u=>({x,ry:90,y:(1-u)*9})}))]}},
+mao:{nome:'Mão-francesa de encaixe',tipo:'Reforço',forca:[2,3],solta:'Sim',uso:'Painéis de cenário, prateleiras, cabeça sobre pescoço.',
+ passos:['Corte um triângulo retângulo com uma aba em cada lado reto.','Abra as fendas na base e na parede.','Encaixe o triângulo na base e depois traga a parede por trás.'],
+ conta:(t,w)=>`Lado inclinado = √(8² + 8²) = <b>11,3 cm</b>`,fis:'O triângulo é o único polígono que não se deforma quando os lados são fixos. Um retângulo vira losango; com a diagonal, trava.',
+ pecas:(t,w)=>[{n:'Base',c:0,o:rc(-6,-6,6,6),h:[rc(-w/2,-3.55,w/2,-.45)],p:u=>({rx:90})},
+  {n:'Parede',c:0,o:rc(-6,-t/2,6,12),h:[rc(-w/2,t/2+2.45,w/2,t/2+5.05)],p:u=>({z:-6-t/2-(1-fase(u,.5,1))*6})},
+  {n:'Triângulo',c:1,o:[[-2,t/2],[.5,t/2],[.5,-t/2],[3.5,-t/2],[3.5,t/2],[6,t/2],[6,t/2+2.5],[6+t,t/2+2.5],[6+t,t/2+5],[6,t/2+5],[6,t/2+8]],p:u=>({ry:90,y:(1-fase(u,0,.5))*7})}]},
+costura:{nome:'Costura com abraçadeira',tipo:'Reforço',forca:[3,2],solta:'Cortando',uso:'Bonecos grandes, cantos muito puxados e consertos no meio do cortejo.',
+ passos:['Fure as duas peças a 1,5 cm da borda, com furos na mesma altura.','Cole fita nos dois lados do furo para o papelão não rasgar.','Passe abraçadeira plástica ou barbante e aperte sem amassar.'],
+ conta:(t,w)=>`3 pontos em 10 cm: um a cada <b>3,5 cm</b>`,fis:'O ponto fraco é o papelão em volta do furo. Quanto mais longe da borda e mais pontos, menor o esforço em cada um.',
+ pecas:(t,w)=>{const ys=[1.5,5,8.5];return[{n:'Lado A',c:0,o:rc(0,0,9,10),h:ys.map(y=>circ(9+t/2-1.5,y,.28)),p:u=>({})},{n:'Lado B',c:1,o:rc(t/2,0,9,10),h:ys.map(y=>circ(1.5,y,.28)),p:u=>({x:9+t/2+(1-fase(u,0,.6))*6,ry:90})},...ys.map((y,i)=>({anel:1.5,nm:1,c:2,p:u=>({x:9+t/2,y,rx:90,s:fase(u,.6+i*.1,.8+i*.1)})}))]}},
+pino:{nome:'Pino articulado',tipo:'Movimento',forca:[2,0],solta:'Sim',uso:'Braços, pernas, mandíbulas e asas que se mexem.',
+ passos:['Fure as duas peças a 1,3 cm da ponta.','Passe um colchete, palito ou barbante com nó.','Ponha uma arruela de papelão de cada lado e deixe folga para girar.'],
+ conta:(t,w)=>`Comprimento do pino ≥ 4 camadas = 4 × ${fm(t)} = <b>${fm(4*t)} cm</b>`,fis:'O pino é um ponto de apoio: puxar perto dele exige mais força e dá mais amplitude. As arruelas espalham o esforço e reduzem o desgaste.',
+ pecas:(t,w)=>{const M=FORMAS.cap[1]().map(a=>[a[0]*3.2,a[1]*11]),s=u=>1-fase(u,0,.6);return[{n:'Parte fixa',c:0,o:M.map(a=>[a[0],a[1]-9.7]),h:[circ(0,0,.28)],p:u=>({})},{n:'Parte móvel',c:1,o:M.map(a=>[a[0],a[1]-1.3]),h:[circ(0,0,.28)],p:u=>({z:t+s(u)*3,rz:-20-75*fase(u,.6,1)})},
+  {n:'Arruela',q:2,c:2,o:circ(0,0,1),h:[circ(0,0,.28)],p:u=>({z:2*t+s(u)*6})},{n:'Arruela',q:0,c:2,o:circ(0,0,1),h:[circ(0,0,.28)],p:u=>({z:-t-s(u)*3})},{n:'Pino',nm:1,c:3,th:5*t,o:circ(0,0,.25),p:u=>({z:t/2+s(u)*10})}]}}};
+const fm=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2});
+const ENCMOD={gigante:[['costura','ombros e saia'],['mao','cabeça sobre o pescoço']],robo:[['dedos','cantos das caixas'],['aba','antena e pescoço']],boi:[['flecha','chifres e orelhas'],['aba','pernas no corpo']],girafa:[['mao','pescoço no corpo'],['flecha','orelhas e rabo']],vara:[['pino','ombros, cotovelos e quadris']],farol:[['grade','dentro da torre'],['aba','telhado na lanterna']],arco:[['aba','base que segura os pés do arco']],fachada:[['mao','painel em pé'],['rabo','emenda da parede'],['cunha','para desmontar e viajar']],pedestal:[['grade','dentro da coluna'],['dedos','cantos da base e do tampo']],vazio:[['dedos','cantos'],['grade','reforço por dentro']]};
+/* ===== Adereços do catálogo do Alinhavo que funcionam em papelão ===== */
+const furo=(w,h)=>({fw:w,fh:h}),aba=(w,d,c,x=17.7,z=20.7)=>p('Aba','eli',w,d,0,0,-d/2,c,{rx:90,...furo(x,z)}),roda=(n,fn)=>Array.from({length:n},(_,i)=>fn(i*360/n,i)),R2=v=>+v.toFixed(2);
+const Hc={mao:true,uso:'cabeca',pos:[0,-161,0],circ:58,mat:'b',tab:1.5},Hm=(y)=>({mao:true,uso:'mao',pega:y,pos:[-29,y-78,-6],mat:'b',tab:1.5}),Hb={mao:true,uso:'corpo',pos:[0,0,0]};
+Object.assign(MODELOS,{
+ cartola:['Cartola','Chapéu',()=>[aba(30,34,5),s('Copa',12,17.5,20.5,16,108,0,0,0,5,{fundo:false}),s('Fita',12,18.2,21.2,3.5,101,0,.4,0,1,ab)],Hc],
+ palheta:['Palheta','Chapéu',()=>[aba(33,36,3),s('Copa',16,17.5,20.5,9,100,0,0,0,3,{fundo:false}),s('Fita',16,18.2,21.2,3.5,100,0,.4,0,5,ab)],Hc],
+ tricornio:['Tricórnio','Chapéu',()=>[aba(28,30,5),s('Copa',12,17.5,20.5,10,90,0,0,0,5,{fundo:false}),...[60,180,300].map((a,i)=>p(['Aba dobrada direita','Aba dobrada de trás','Aba dobrada esquerda'][i],'ret',41,9.5,R2(11.6*Math.sin(rad(a))),.3,R2(11.6*Math.cos(rad(a))),0,{ry:a,rx:4})),p('Roseta','eli',5,5,R2(12.6*Math.sin(rad(60))),3,R2(12.6*Math.cos(rad(60))),3,{ry:60})],Hc],
+ conico:['Chapéu cônico','Parafusos de Lagarto',()=>{const k=y=>1-y/38;return[aba(25,28,4),s('Cone',16,17.5,20.5,38,0,0,0,0,4,{fundo:false}),...[1,11,21].map((y,i)=>s('Faixa de renda '+(i+1),16,R2(18.1*k(y)),R2(21.1*k(y)),3,R2(100*k(y+3)/k(y)),0,y,0,i==1?1:0,ab))]},Hc],
+ coroa:['Coroa','Reis e rainhas',()=>[s('Aro',16,18.2,21.2,6,100,0,0,0,3,ab),...roda(8,(a,i)=>p('Ponta '+(i+1),'tri',7.2,i%2?7:10,R2(9.1*Math.sin(rad(a))),5.5,R2(10.6*Math.cos(rad(a))),3,{ry:a})),...roda(8,(a,i)=>p('Pedra '+(i+1),'eli',2.8,3.4,R2(9.5*Math.sin(rad(a))),1.4,R2(11*Math.cos(rad(a))),i%2?0:1,{ry:a}))],Hc],
+ elmo:['Elmo com penacho','Maracatu de Alagoas',()=>[s('Faixa',12,18.6,21.6,9,100,0,0,0,3,ab),s('Cúpula',12,18.6,21.6,8,45,0,9,0,3,{fundo:false}),p('Penacho','eli',27,15,-.3,11,-1,1,{ry:90,cam:2}),p('Protetor de orelha','cap',6.5,12,9.4,-9,1,3,{...pr,ry:90}),p('Testeira','tra',7,6,0,1.5,11,1)],Hc],
+ guerreiro:['Chapéu de guerreiro','Catedral com espelhos',()=>[s('Aro da cabeça',12,17.5,20.5,7,115,0,0,0,1,{fundo:false}),s('Nave',4,18,17,13,100,0,7,0,1),s('Telhado da nave',4,19,17.5,9,0,0,20,0,0,{tp:100,tampa:false}),s('Torre',4,7,7,22,100,12.5,7,4,3,pr),s('Telhado da torre',4,8,8,10,0,12.5,29,4,0,{...pr,tampa:false}),s('Torre do meio',8,7,7,8,100,0,25,-2,3),s('Telhado do meio',8,8.5,8.5,10,0,0,33,-2,0,{tampa:false}),
+  p('Estrela do alto','est',8,8,0,41.5,-2,3),p('Rosácea','eli',7,7,0,12,8.7,4),p('Miolo da rosácea','est',5,5,0,13,9.1,3),p('Espelho alto','eli',4,4,12.5,22,7.7,4,pr),p('Espelho baixo','eli',4,4,12.5,14,7.7,4,pr),
+  ...[0,1,3,4,0,1,3].map((c,i)=>p('Fita '+(i+1),'ret',2.4,38,R2(-9+i*3),-33,-10.8,c))],{...Hc,tab:1.2}],
+ urso:['Cabeça de urso','Carnaval do Recife',()=>[s('Cabeça',8,30,29,29,78,0,0,0,0,{fundo:false,cabeca:true}),s('Focinho',8,13,11,9,80,0,10.5,12,2,{rx:88,fundo:false}),p('Nariz','eli',5.5,4,0,11.5,21.3,5),p('Boca','eli',7,2.2,0,6.6,21.2,5),p('Orelha','eli',12,12,11,24,0,0,{...pr,rz:-25,cam:2}),p('Miolo da orelha','eli',6.5,6.5,12.2,26.6,.8,2,{...pr,rz:-25}),p('Olho','eli',4,4.8,6,17,13.6,4,{...pr,rx:-6}),p('Pupila','eli',2.4,3,6,17.8,14,5,{...pr,rx:-6})],{...Hc,pos:[0,-146,0]}],
+ espada:['Espada de folguedo','Guerreiro, Reisado, Chegança',()=>[p('Lâmina','cap',5.5,62,0,13,0,4,{cam:2}),p('Guarda','eli',19,5.5,0,12,.7,3,{cam:2}),p('Punho','ret',3.4,13,0,1,-.3,1,{cam:3}),p('Pomo','eli',5.5,5.5,0,-3,.7,3)],Hm(7)],
+ cetro:['Cetro','Cortejo real do maracatu',()=>[s('Haste',6,3,3,40,100,0,0,0,3),s('Anel',8,6,6,3,100,0,12,0,1),s('Esfera, parte de baixo',8,6,6,5.5,180,0,40,0,0,{tampa:false}),s('Esfera, parte de cima',8,10.8,10.8,5.5,45,0,45.5,0,0,{fundo:false}),p('Estrela','est',9,9,0,50.5,-.2,3,{cam:2})],Hm(7)],
+ estandarte:['Estandarte','Clubes, blocos e maracatus',()=>[s('Mastro',6,3.5,3.5,190,100,0,0,0,3),s('Travessa',6,3,3,70,100,35,177,2.6,3,{rz:90}),p('Pano','ret',62,78,0,98,4.4,1,{}),...[-1,0,1].map(i=>p('Bico '+(i+2),'tri',20.6,16,i*20.6,98.5,4.4,1,{rz:180})),p('Medalhão','eli',42,42,0,118,4.9,3),p('Emblema','est',28,28,0,125,5.3,0),p('Remate','est',15,15,0,188,-.2,3,{cam:2})],{...Hm(78),mat:'c',tab:2}],
+ leque:['Leque','Damas, Catirina, Catita',()=>Array.from({length:9},(_,i)=>p('Vareta '+(i+1),'tra',7.4,25,0,0,R2(i*.36),i%2?4:1,{rz:72-i*18})).concat(p('Arremate','eli',5,5,0,-2.5,3.6,3)),Hm(-1)],
+ sombrinha:['Sombrinha de frevo','Passista',()=>[...roda(8,(a,i)=>p('Gomo '+(i+1),'tri',24.8,33.1,R2(30*Math.sin(rad(a))),34,R2(30*Math.cos(rad(a))),[0,1,3,4][i%4],{ry:a,rx:-65})),s('Cabo',6,2.4,2.4,48,100,0,0,0,5),s('Ponta',6,3,3,5,20,0,48,0,3)],Hm(5)],
+ pandeiro:['Pandeiro com fitas','Pastoril e baianas',()=>[s('Aro',16,24,24,5,100,0,0,-2.5,1,{...ab,rx:90}),p('Pele','eli',24,24,0,-12,2.5,4),p('Estrela','est',12,12,0,-6,2.9,3),...roda(6,(a,i)=>p('Platinela '+(i+1),'eli',3.4,3.4,R2(12.1*Math.sin(rad(a+30))),R2(12.1*Math.cos(rad(a+30))-1.7),0,3)),...[0,1,3,0,1].map((c,i)=>p('Fita '+(i+1),'ret',1.8,30,-5+i*2.5,-40.5+Math.abs(i-2)*.8,1,c))],Hm(-10)],
+ burra:['Burrinha','Armação de cintura',()=>[s('Corpo',12,58,84,20,90,0,86,0,0,ab),s('Saia',12,76,100,54,78,0,33,0,1,ab),s('Pescoço',6,16,18,36,75,0,98,33,0,{rx:25}),s('Cabeça',4,15,16,33,62,0,130,42,0,{rx:108,cabeca:true}),p('Orelha','fol',6,15,5,133,43,0,{...pr,rz:-14}),p('Olho','eli',3.6,4.4,6.9,126,56,5,{...pr,ry:90}),p('Crina','ret',7,34,-.2,102,24,5,{ry:90,rz:0,rx:0}),s('Rabo',3,5,5,42,50,0,100,-38,5,{rx:-160})],Hb],
+ asas:['Asas','Anjo e Borboleta',()=>[p('Asa grande','asa',54,66,31,96,-15,0,{...pr,ry:15,cam:2}),p('Camada do meio','asa',40,48,25,104,-13.5,3,{...pr,ry:15}),p('Camada menor','asa',26,31,19,112,-12.6,4,{...pr,ry:15}),p('Placa das costas','ret',24,32,0,103,-13,5,{cam:2})],Hb]});
+const ADR={
+ cartola:{i:'Copa alta e cilíndrica, sinal do cavalheiro do século XIX. No boi de carnaval, veste o Padre.',u:'Dândi, janota de 1830, Padre do boi de carnaval',f:'João Affonso, Três Séculos de Modas; Cristiane Gusmão Nery, Imagens fantásticas do carnaval do Recife (2012)',a:'A altura da copa é o gesto. Mais 5 cm e o personagem fica pomposo; menos 5 e perde autoridade.',e:[['aba','copa na aba']]},
+ palheta:{i:'Chapéu de copa chata e aba reta, com fita escura.',u:'Velho do pastoril profano, coquista, matuto da quadrilha, Pai Francisco, Italiano do urso',f:'C. L. Dantas, Alagoas Popular (2013); João Affonso, Três Séculos de Modas',a:'Descasque a capa do papelão na aba: as ondas à mostra lembram a trama da palha.',e:[['aba','copa na aba']]},
+ tricornio:{i:'Abas dobradas em três pontas, uso masculino do fim do século XVII e do XVIII.',u:'Cavalheiro do século XVIII',f:'João Affonso, Três Séculos de Modas; Talbot Hughes, Dress Design',a:'Contorne a borda das abas com um galão claro: a linha desenha as três pontas para quem está longe.',e:[['costura','pontas das abas']]},
+ conico:{i:'Chapéu alto em cone, com renda branca, dos Parafusos de Lagarto (SE).',u:'Parafusos: brincante',f:'Kizomba dos Saberes, Manifestações culturais de Sergipe',a:'A dança gira. Faixas horizontais viram anéis em movimento; mantenha tudo branco, como dançam os Parafusos, e crie contraste só com o vazado da renda.',e:[['aba','cone na aba']]},
+ coroa:{i:'Aro com pontas, sinal imediato de realeza para a plateia.',u:'Rainha do Guerreiro, Rei e Rainha do Quilombo, realeza dos maracatus, Rainha da Taieira',f:'F. A. Pereira da Costa, Folk-lore pernambucano; C. L. Dantas, Alagoas Popular (2013)',a:'Alterne pontas altas e baixas para criar ritmo. A ponta da frente deve ser a maior.',e:[['aba','pontas no aro']]},
+ elmo:{i:'Capacete de soldado romano, como dizem os brincantes, com penacho.',u:'Guarda do Maracatu de Alagoas',f:'C. L. Dantas, Alagoas Popular (2013)',a:'Franje a borda do penacho com cortes de 4 cm: ele ganha movimento sem ganhar peso.',e:[['aba','penacho na cúpula'],['pino','protetores de orelha']]},
+ guerreiro:{i:'Chapéu em forma de igreja, com torres, espelhos e fitas até a cintura. Nos grupos, cabe ao mestre e ao contramestre.',u:'Mestre do Guerreiro, Embaixador',f:'Mello Moraes Filho, Festas do Natal; Kizomba dos Saberes, Manifestações culturais de Sergipe',a:'Os espelhos são a luz do chapéu. Distribua em simetria e use papel laminado, que não corta e quase não pesa.',e:[['aba','torres na base'],['grade','dentro da nave']]},
+ urso:{i:'Orelhas redondas e focinho claro. No Recife, o urso sai com o caçador e o Italiano.',u:'Urso de carnaval',f:'Cristiane Gusmão Nery, Imagens fantásticas do carnaval do Recife (2012)',a:'Cole tiras de papel ou retalhos de cima para baixo, como telhas: o papelão vira pelo.',e:[['flecha','orelhas'],['aba','focinho']]},
+ espada:{i:'Usada nas lutas coreografadas, como a batalha entre cristãos e mouros.',u:'Guerreiro, Chegança, Reisado, Quilombo, Maracatu de Alagoas',f:'Mello Moraes Filho, Festas do Natal; C. L. Dantas, Alagoas Popular (2013)',a:'Ponta redonda não tira a força da cena. O que o público lê é a guarda colorida e o brilho da lâmina.',e:[['aba','guarda na lâmina']]},
+ cetro:{i:'Bastão curto de rei e rainha, levado sob a umbela no maracatu nação.',u:'Reis e rainhas dos maracatus e do Congo',f:'F. A. Pereira da Costa, Folk-lore pernambucano',a:'Repita no cetro uma forma da coroa. As duas peças passam a contar a mesma história.',e:[['aba','estrela na esfera']]},
+ estandarte:{i:'Bandeira no alto de um mastro, com o nome e a data da agremiação. Os blocos líricos levam flabelos recortados.',u:'Porta-estandarte do maracatu rural e do clube de frevo, porta-flabelo',f:'Cristiane Gusmão Nery, Imagens fantásticas do carnaval do Recife (2012)',a:'Deixe a turma criar o símbolo. Letras de pelo menos 8 cm e um só emblema grande se leem do outro lado da rua.',e:[['costura','pano na travessa'],['rabo','emenda do pano']]},
+ leque:{i:'Completa o gesto de quem dança ou contracena.',u:'Catirina, Catita, dama do cavalo-marinho, mestre-sala, vestidos do século XVIII',f:'João Affonso, Três Séculos de Modas; Mello Moraes Filho, Festas do Natal',a:'Aberto, ele é uma tela só. Pinte uma imagem que atravesse todas as varetas e desapareça ao fechar.',e:[['pino','base das varetas']]},
+ sombrinha:{i:'O passista gira, joga e equilibra. Vem do guarda-chuva dos capoeiras que iam à frente das bandas.',u:'Passista de frevo, Lacraia da Taieira',f:'Kizomba dos Saberes, Manifestações culturais de Sergipe',a:'Cores fortes alternadas se misturam no giro. Teste rodando antes de pintar tudo. Esta versão é de cena: para dançar, use uma sombrinha de verdade.',e:[['costura','gomos entre si']]},
+ pandeiro:{i:'Pandeirinho com fitas que as pastoras e as baianas batem ao cantar.',u:'Pastoras, Diana, Mateus, cantadeira de Reis, cigana',f:'C. L. Dantas, Alagoas Popular (2013); Mello Moraes Filho, Festas do Natal',a:'No Pastoril, a cor das fitas mostra o partido: encarnado ou azul. Tampinhas amassadas fazem o som.',e:[['pino','platinelas no aro']]},
+ burra:{i:'Armação presa à cintura por alças; a saia de chita esconde as pernas de quem brinca.',u:'Burra Calu do maracatu rural, Burrinha do Baile do Menino Deus. Com a cabeça mais longa, vira o cavalo do Capitão',f:'A. L. Cavalcanti, Maracatu de baque solto; Ronaldo Correia de Brito e Assis Lima, Baile do Menino Deus',a:'A burra só vive se a cabeça mexer. Deixe o pescoço um pouco solto para balançar no passo. Faça a saia em tecido; no modelo ela mostra só o volume.',e:[['mao','pescoço no corpo'],['costura','alças de ombro']]},
+ asas:{i:'Presas às costas por alças. O Anjo Gabriel usa asas de penas; a Borboleta, asas coloridas.',u:'Anjo Gabriel do Presépio, Borboleta do Pastoril e do Guerreiro',f:'C. L. Dantas, Alagoas Popular (2013)',a:'Três camadas recortadas criam sombra e profundidade. Claro por cima e escuro por baixo faz a asa parecer mais grossa.',e:[['flecha','asas na placa'],['costura','alças']]}};
+for(const k in ADR)ENCMOD[k]=ADR[k].e;
+/* ===== Matrizes africanas e povos originários: objetos de estudo ===== */
+const arcoPts=(xi,yi)=>{const r=[],n=20;for(let i=0;i<=n;i++){const a=Math.PI+i*Math.PI/n;r.push([.5*Math.cos(a),1+Math.sin(a)])}for(let i=n-1;i>0;i--){const a=Math.PI+i*Math.PI/n;r.push([xi*Math.cos(a),1+yi*Math.sin(a)])}return r};
+Object.assign(FORMAS,{lua:['Lua crescente',()=>arcoPts(.42,.5)],ara:['Arco fino',()=>arcoPts(.46,.82)],
+ lam:['Lâmina dupla',()=>[[-.42,1],[-.2,.74],[0,.66],[.2,.74],[.42,1],[.49,.75],[.5,.5],[.49,.25],[.42,0],[.2,.26],[0,.34],[-.2,.26],[-.42,0],[-.49,.25],[-.5,.5],[-.49,.75]].reverse()],
+ gan:['Haste curva',()=>{const c=[[-7,0],[-7,14],[-7,27]];for(let i=0;i<=14;i++){const a=Math.PI-i*Math.PI*1.3/14;c.push([7*Math.cos(a),30+7*Math.sin(a)])}const L=[],D=[];c.forEach((q,i)=>{const a=c[Math.max(0,i-1)],b=c[Math.min(c.length-1,i+1)],d=unit(sub(b,a));D.push([q[0]+d[1]*2,q[1]-d[0]*2]);L.push([q[0]-d[1]*2,q[1]+d[0]*2])});const P=D.concat(L.reverse()),b=box(P);return P.map(q=>[(q[0]-b[0])/(b[2]-b[0])-.5,(q[1]-b[1])/(b[3]-b[1])])}]});
+const Hp={mao:true,uso:'pescoco',pos:[0,0,0],mat:'b',tab:1};
+Object.assign(MODELOS,{
+ oxe:['Oxê','Xangô',()=>[s('Cabo',6,3,3,46,100,0,0,0,5),p('Lâmina dupla','lam',30,19,0,29,1.6,0,{cam:2}),p('Losango central','eli',6,6,0,35.5,2.3,1),s('Remate',6,4.4,4.4,5,30,0,46,0,1),s('Anel do cabo',6,4.2,4.2,2.5,100,0,12,0,1,ab)],Hm(7)],
+ abebe:['Abebé','Oxum',()=>[p('Disco','eli',27,27,0,19,0,0,{cam:2}),p('Lugar do espelho','eli',14,14,0,25.5,.7,4),...roda(14,(a,i)=>p('Gota '+(i+1),'eli',2.6,2.6,R2(10.4*Math.sin(rad(a))),R2(32.5-1.3+10.4*Math.cos(rad(a))),.7,i%2?3:4)),p('Cabo','tra',4.4,22,0,-1,-.4,3,{cam:3}),p('Folha do cabo','fol',7,9,0,15,.7,3)],Hm(7)],
+ ofa:['Ofá','Oxóssi',()=>[p('Arco','ara',44,17,0,34,0,0,{rz:180,cam:2}),p('Corda','ret',42,1,0,17,-.4,5),p('Haste da flecha','ret',2.2,40,0,3,.7,3,{cam:2}),p('Ponta arredondada','fol',7,11,0,40,.7,3,{cam:2}),p('Pena esquerda e direita','fol',3,9,1,2,.4,1,{...pr,rz:-28})],Hm(12)],
+ ogum:['Espada e ferramentas','Ogum',()=>[p('Lâmina','cap',6,60,0,13,0,0,{cam:2}),p('Guarda','ret',17,3,0,12,.7,1,{cam:2}),p('Punho','ret',3.4,13,0,0,-.3,1,{cam:3}),p('Barra das ferramentas','ret',30,2.4,27,40,0,5,{cam:2}),
+  ...[15.5,23,31,38.5].map((x,i)=>p('Argola '+(i+1),'ret',.8,6,x,35,.7,3)),p('Foice','lua',9,6,15.5,29,.4,0),p('Cabo da enxada','ret',1.4,13,23,22,.4,5),p('Enxada','tra',6.5,4.5,23,20,.8,0),p('Cabo da lança','ret',1.2,14,31,21,.4,5),p('Ponta da lança','fol',3.6,6,31,20.5,.8,0,{rz:180}),p('Cabo do malho','ret',1.4,13,38.5,22,.4,5),p('Malho','ret',7,3.6,38.5,20,.8,0)],Hm(6)],
+ paxoro:['Paxorô','Oxalá',()=>[s('Cajado',6,3.4,3.4,150,100,0,0,0,0),...[[28,92],[23,112],[18,130]].flatMap(([d,y],i)=>[p('Disco '+(i+1),'eli',d,d,0,y,-d/2,i==1?1:3,{rx:90,...furo(3.6,3.6)}),...roda(8,(a,j)=>p('Pingente '+(i+1)+'.'+(j+1),'cap',1.6,6,R2((d/2-.8)*Math.sin(rad(a))),y-6.2,R2((d/2-.8)*Math.cos(rad(a))),j%2?1:4,{ry:a}))]),
+  p('Corpo da pomba','fol',7,17,0,152,-8,4,{rx:75,cam:2}),p('Asa da pomba','asa',15,11,7,152.5,-1,4,{...pr,ry:12}),s('Base da pomba',8,6,6,4,60,0,149,0,1)],{...Hm(78),mat:'c'}],
+ ogo:['Ogó','Exu',()=>[s('Cabo',8,3.6,3.6,34,130,0,0,0,5),s('Cabeça, parte de baixo',8,4.8,4.8,4,185,0,34,0,5,{tampa:false}),s('Cabeça, parte de cima',8,8.9,8.9,6,50,0,38,0,5,{fundo:false}),s('Faixa',8,5.4,5.4,2,100,0,30,0,0,ab),...roda(8,(a,i)=>p('Búzio '+(i+1),'eli',1.7,2.6,R2(4.6*Math.sin(rad(a))),38.4,R2(4.6*Math.cos(rad(a))),4,{ry:a}))],Hm(8)],
+ ibiri:['Ibiri','Nanã',()=>[p('Haste curva','gan',21,46,0,0,0,3,{cam:3}),...[4,11,18,25].map((y,i)=>p('Faixa '+(i+1),'ret',5.8,2.2,-8.2,y,1,i%2?1:0)),...[8,15,22,29].map((y,i)=>p('Búzio '+(i+1),'eli',1.8,2.7,-8.2,y-.2,1,4)),...[150,110,70,30].map((a,i)=>p('Búzio '+(i+5),'eli',1.8,2.7,R2(-.1+8*Math.cos(rad(a))),R2(35.6+8.4*Math.sin(rad(a))-1.3),1,4))],Hm(8)],
+ xaxara:['Xaxará','Omolu',()=>[s('Feixe',8,6,6,44,150,0,0,0,3),...[2,12,22,32].map((y,i)=>s('Faixa '+(i+1),8,R2(6.4*(1+y/88)),R2(6.4*(1+y/88)),3,103,0,y,0,i%2?1:5,ab)),...[7.2,17.2,27.2].flatMap((y,j)=>[-45,0,45,180].map((a,i)=>p('Búzio '+(j*4+i+1),'eli',1.9,2.8,R2(3.35*(1+y/88)*Math.sin(rad(a))),y,R2(3.35*(1+y/88)*Math.cos(rad(a))),4,{ry:a})))],Hm(6)],
+ ade:['Adê com chorão','Iabás e Oxalá',()=>[s('Aro',16,18.2,21.2,7,108,0,0,0,0,ab),p('Frontal','eli',17,15,0,3,11.4,0),p('Folha central','fol',7,12,0,5,11.8,1),p('Folha lateral','fol',5,9,4,6,11.8,3,{...pr,rz:-32}),...roda(7,(a,i)=>p('Ponta '+(i+1),'fol',6,9,R2(9.5*Math.sin(rad(60+i*40))),5.5,R2(11*Math.cos(rad(60+i*40))),0,{ry:60+i*40})),...Array.from({length:13},(_,i)=>{const a=-66+i*11;return p('Fio do chorão '+(i+1),'ret',.9,13-Math.abs(i-6)*.5,R2(9.3*Math.sin(rad(a))),-12.5+Math.abs(i-6)*.5,R2(10.9*Math.cos(rad(a))),i%2?4:3,{ry:a})})],{...Hc,tab:1.2}],
+ masai:['Colar de discos','Masai, Quênia e Tanzânia',()=>[[38,29.5,0],[30,24.5,4],[25,20.5,1],[21,17,3],[17.5,14,5]].map(([d,h,c],i)=>p('Anel '+(i+1),'eli',d,d,0,R2(140.2+i*.7),-d/2-1,c,{rx:90,...furo(h,h)})),Hp],
+ yaci:['Yaci','Tupinambá, século XVI',()=>[p('Lua crescente','lua',17,12,0,113,10,4,{cam:2}),p('Cordão','ret',.7,18,7.8,123.5,9.2,5,{...pr,rz:8})],Hp],
+ boure:['Colar de discos de concha','Alto Xingu',()=>Array.from({length:17},(_,i)=>{const u=(i-8)/8;return p('Disco '+(i+1),'eli',2.8,2.8,R2(9.5*u),R2(118+25*u*u),R2(118+25*u*u>139?6.5:9.2),i%2?4:3)}),Hp],
+ preaca:['Preaca','Caboclinhos',()=>[p('Arco','ara',66,17,0,0,0,3,{rz:90,cam:3}),p('Corda','ret',.9,62,-17,-31,-.3,5),p('Flecha','ret',1.8,46,-27,0,.9,5,{rz:-90,cam:2}),p('Ponta redonda','eli',4.4,4.4,19,-2.2,.9,1,{cam:2}),p('Pena da flecha','fol',3.2,9,-26,0,1.4,0,{rz:-62}),p('Pena da flecha de baixo','fol',3.2,9,-26,0,1.4,1,{rz:-118}),p('Fita do arco','ret',2,14,-13,-40,.8,1),p('Segunda fita','ret',2,11,-10.5,-36,.8,0)],{...Hm(0),pos:[-31,-78,-6]}]});
+const Q='Manuel Querino, A raça africana e os seus costumes na Bahia',EL='A. B. Ellis, The Yoruba-speaking peoples of the Slave Coast',DA='C. L. Dantas, Alagoas Popular (2013)';
+const EST={
+ oxe:{i:'Machado de duas lâminas, insígnia de Xangô, orixá do trovão e da justiça. Entre os iorubás, Ellis registra o oxê feito em madeira de ayan.',u:'Xangô; em Alagoas, o Pai Velho do Caboclinho',f:EL+'; '+Q+'; '+DA,a:'As duas lâminas iguais são a ideia de justiça em forma: simetria. Dobre o papel ao meio, corte uma vez e abra.',q:'Por que a balança e o machado duplo falam de justiça em culturas diferentes?',pal:['#b3202c','#d4a72c','#9c6a43','#d4a72c','#ffffff','#6b3f22'],e:[['aba','lâmina no cabo']]},
+ abebe:{i:'Leque redondo de metal com espelho, insígnia de Oxum, dona das águas doces e do ouro. Querino o chama de leque.',u:'Oxum. O abebé prateado é de Iemanjá',f:Q,a:'O círculo repete a água e o sol. No lugar do espelho, use papel laminado, que reflete sem risco de quebrar.',q:'Quais rios da nossa região poderiam aparecer na decoração?',pal:['#d9ab2b','#f3d98a','#9c6a43','#b98718','#fff4cf','#6b4a12'],e:[['aba','cabo no disco']]},
+ ofa:{i:'Arco e flecha de Oxóssi, o caçador. Querino registra também o bornal, a bolsa de caça, e as contas azuis.',u:'Oxóssi; em Alagoas, o caboclo-índio do Quilombo',f:Q+'; '+DA,a:'O ofá é um desenho no ar: poucas linhas, muito vazio. Fotografe contra a luz e veja se a forma se lê sozinha.',q:'O que a caça significava para uma comunidade que dependia dela?',pal:['#d4a72c','#2a8fbd','#9c6a43','#b98718','#f7f5f0','#4a3a1a'],e:[['fenda','flecha no arco']]},
+ ogum:{i:'Ogum é ferreiro e guerreiro: leva espada e as ferramentas de ferro em miniatura. Querino lista a foice, a enxada, a lança e o malho.',u:'Ogum',f:Q+'; '+EL,a:'São duas peças: a espada vai na mão e a barra de ferramentas fica na parede ou na mesa. Para calcular só a espada, exclua a barra e as ferramentas. Pinte em grafite com brilho seco nas quinas: o papelão passa a parecer ferro batido.',q:'Que técnicas de metalurgia os africanos trouxeram para o Brasil, e quem ficou com o crédito?',pal:['#8a9099','#2f4f7a','#9c6a43','#5d646d','#d5d9de','#3b4149'],e:[['pino','ferramentas na barra'],['aba','guarda na lâmina']]},
+ paxoro:{i:'Cajado alto de metal branco, com discos, sininhos e uma pomba no alto, em que se apoia Oxalufã, o Oxalá velho.',u:'Oxalá (Oxalufã)',f:Q+'; '+EL,a:'Tudo é claro, então a forma aparece pela sombra. Ilumine de lado na exposição.',q:'Como diferentes culturas representam a velhice: como peso ou como autoridade?',pal:['#dfe3e7','#c3c9cf','#b9a58c','#eef0f2','#ffffff','#8d949b'],e:[['aba','discos no cajado']]},
+ ogo:{i:'Bastão de madeira de cabeça arredondada, enfeitado de búzios. Exu é o mensageiro, quem abre os caminhos.',u:'Exu',f:EL+'; '+Q,a:'Contraste mínimo e forte: preto, vermelho e o branco dos búzios.',q:'Exu não é o diabo cristão. De onde veio essa confusão e que efeitos ela tem até hoje?',pal:['#b3202c','#8c1822','#9c6a43','#5a4632','#f5efe0','#1b1b1f'],e:[['aba','cabeça no cabo']]},
+ ibiri:{i:'Feixe de nervuras de palmeira curvado e enfeitado de búzios, insígnia de Nanã, a mais velha das mães d’água.',u:'Nanã',f:Q,a:'Descasque o papelão e use as ondas no sentido da haste: elas imitam as nervuras da palmeira.',q:'O que a curva que volta sobre si mesma pode dizer sobre vida e ancestralidade?',pal:['#6b4c8c','#e9e2f2','#9c6a43','#c9a35a','#f7f1e3','#3c2952'],e:[['costura','faixas na haste']]},
+ xaxara:{i:'Feixe de nervuras de palmeira amarrado como uma vassoura curta, com búzios e contas. Omolu, ou Obaluaiê, liga-se à doença e à cura.',u:'Omolu / Obaluaiê',f:Q+'; '+EL,a:'Enrole papelão ondulado sem a capa em volta do feixe. A textura vertical faz quase todo o trabalho.',q:'Que lugar a cura e as epidemias tiveram na história dos africanos no Brasil?',pal:['#7a3b22','#8c1822','#9c6a43','#c9a35a','#f5efe0','#1b1b1f'],e:[['costura','amarração do feixe']]},
+ ade:{i:'Coroa das iabás e de Oxalá. O chorão, franja de contas presa ao adê, cobre em parte o rosto de quem dança.',u:'Iansã, Iemanjá, Oxum, Nanã e Oxalá, cada um com suas cores',f:Q+'; '+EL,a:'O chorão esconde e revela. Troque as tiras de papelão por fios de contas: eles se movem e fazem som. As cores daqui lembram Oxum; mude a paleta conforme a pesquisa.',q:'Por que o rosto fica coberto? Compare com máscaras de outras culturas.',pal:['#d9ab2b','#f3d98a','#9c6a43','#b98718','#fff4cf','#6b4a12'],e:[['aba','folhas no aro']]},
+ masai:{i:'Colar plano e largo de contas. São as mulheres que fazem as peças; cores e tamanho indicam idade, estado civil e ocasião.',u:'Mulheres e homens masai, do Quênia e da Tanzânia',f:'John Gillow, African Textiles: Colour and Creativity Across a Continent',a:'Divida cada anel em setores iguais com o transferidor antes de pintar. O ritmo das cores é geometria.',q:'Que peças do nosso vestuário também informam idade, estado civil ou ocasião?',pal:['#c8232c','#1f5fbf','#9c6a43','#f0a51e','#ffffff','#1b1b1f'],e:[['flecha','fecho atrás do pescoço']]},
+ yaci:{i:'Crescente branco de osso, preso ao pescoço por um cordão, que Jean de Léry viu entre os Tupinambá. O nome é o da lua.',u:'Tupinambá, em registro do século XVI',f:'Jean de Léry, Histoire d’un voyage faict en la terre du Brésil; Couto de Magalhães, O selvagem',a:'Lixe as bordas, passe duas camadas de papel e pinte de branco quebrado: parece osso polido.',q:'Quem escreveu este registro, e o que um viajante europeu podia não entender? Onde vivem os Tupinambá hoje?',pal:['#e8dfcb','#c9b893','#9c6a43','#b79c6b','#f8f3e6','#5a3d24'],e:[['costura','cordão na lua']]},
+ boure:{i:'Colar de pequenos discos polidos de concha. Léry descreve discos assim no século XVI; von den Steinen registra colares de concha no Xingu.',u:'Povos do Alto Xingu, em registro de 1887',f:'Karl von den Steinen, Unter den Naturvölkern Zentral-Brasiliens; Couto de Magalhães, O selvagem',a:'Discos iguais e espaço constante criam o ritmo. Recorte todos com o mesmo gabarito.',q:'Que povos vivem hoje no Território Indígena do Xingu e o que eles produzem em arte?',pal:['#e8dfcb','#c9b893','#9c6a43','#dccfae','#f8f3e6','#5a3d24'],e:[['costura','fio pelos discos']]},
+ preaca:{i:'Arco e flecha que é também instrumento: a flecha bate no arco e o grupo estala junto, marcando o ritmo. É criação dos caboclinhos, que relê a presença indígena no folguedo.',u:'Caboclinhos, Índio Peri do Guerreiro, Caboclo de Arubá do cavalo-marinho',f:DA+'; Maria Ângela de Faria Grillo, Cavalo-marinho (Anpuh, 2011)',a:'Faça um arco com três camadas e outro com uma. O som muda: escolha o timbre da turma.',q:'O que muda quando o folguedo representa o indígena e quando o próprio povo se representa?',pal:['#c8232c','#2e7d4f','#9c6a43','#a8743f','#fff4cf','#5a3418'],e:[['costura','camadas do arco']]}};
+for(const k in EST){EST[k].g=1;EST[k].e=EST[k].e.map(([a,b])=>[a=='fenda'?'cruz':a,b]);ADR[k]=EST[k];ENCMOD[k]=EST[k].e}
+/* ===== Articulações e dobradiças: u percorre o movimento ===== */
+const dob=(x,z,ry,lz)=>({x:x-lz*Math.sin(rad(ry)),z:z-lz*Math.cos(rad(ry)),ry}),gir=(p,x,y,a)=>{const c=Math.cos(rad(a)),s=Math.sin(rad(a));return[x+p[0]*c-p[1]*s,y+p[0]*s+p[1]*c]};
+const pinoP=(z,L,q)=>({n:'Pino',nm:1,c:3,th:L,o:circ(0,0,.27),p:q||(()=>({z}))}),tubo=(r,ri,L,c,q,n='Tubo')=>({n,nm:1,c,th:L,o:circ(0,0,r,24),h:[circ(0,0,ri,24)],p:q});
+ENC.pino.sec='art';ENC.pino.tipo='Articulação';Object.assign(ENC.pino,{mov:'Volta inteira',carga:1,dura:2});
+Object.assign(ENC,{
+vinco:{sec:'art',v:[-.5,.42],nome:'Dobra vincada',tipo:'Dobradiça',mov:'180°, um sentido',carga:1,dura:1,uso:'Tampas, livros pop-up, bocas simples, telhados. É a dobradiça de uma peça só.',
+ passos:['Marque a linha com régua.','Pressione com espátula ou caneta sem tinta, sem romper o papel.','Dobre e desdobre três vezes. Reforce o lado de fora com fita.'],
+ conta:(t)=>`Papelão esticado por fora numa dobra de 90°: π ÷ 2 × ${fm(t)} = <b>${fm(Math.PI/2*t)} cm</b>`,fis:'Na dobra, a capa de fora estica e a de dentro amassa. Por isso ela cansa e rasga com o uso. Uma dobra paralela às ondas sai fácil; atravessada, só fica limpa se for bem vincada.',
+ pecas:t=>[{n:'Lado fixo',nm:1,c:0,o:rc(-9,-5,0,5),p:()=>({})},{n:'Lado móvel',nm:1,c:1,o:rc(t*.4,-5,9,5),p:u=>dob(0,-t/2,-130*u,-t/2)},{n:'Peça única',so:1,o:rc(-9,-5,9,5),f:[[[0,-5],[0,5]]]}]},
+fita:{sec:'art',v:[-.5,.42],nome:'Dobradiça de fita',tipo:'Dobradiça',mov:'180°, um sentido',carga:1,dura:2,uso:'Portas, janelas de cenário, caixas, asas que fecham.',
+ passos:['Encoste as duas peças, sem sobrepor.','Cole fita de tecido ou tira de pano sobre a emenda, com 2 cm para cada lado.','Feche a peça e cole uma segunda fita por dentro se precisar de mais força.'],
+ conta:()=>`Área de cola: 9 × 2 = <b>18 cm²</b> de cada lado`,fis:'O eixo fica na face da fita. Para esse lado ela fecha livre; para o outro, as bordas do papelão se chocam e param o movimento. É uma porta com batente de graça.',
+ pecas:t=>{const m=u=>dob(0,t/2,-168*u,t/2);return[{n:'Lado',q:2,c:0,o:rc(-9,-5,0,5),p:()=>({})},{n:'Lado',q:0,c:1,o:rc(0,-5,9,5),p:m},{n:'Fita',nm:1,c:2,th:.07,zl:t/2+.04,o:rc(-2,-4.5,0,4.5),p:()=>({})},{n:'Fita',nm:1,c:2,th:.07,zl:t/2+.04,o:rc(0,-4.5,2,4.5),p:m},{n:'Fita de tecido',so:1,o:rc(-2,-4.5,2,4.5)}]}},
+vaivem:{sec:'art',v:[-.5,.42],nome:'Dobradiça de vaivém',tipo:'Dobradiça',mov:'360°, dois sentidos',carga:1,dura:2,uso:'Biombos, painéis de cenário que viram página, asas que batem para os dois lados.',
+ passos:['Corte três tiras de tecido.','Cole a primeira na frente de uma peça e no verso da outra.','Alterne: a do meio vai do verso para a frente. A terceira repete a primeira.'],
+ conta:()=>`Número ímpar de tiras: 2 num sentido + 1 no outro = <b>3</b>`,fis:'Cada tira trava um sentido e libera o outro. Cruzadas, elas trocam o eixo de lado conforme a dobra. É o mesmo truque da escada de Jacó, o brinquedo de plaquinhas.',
+ pecas:t=>{const m=u=>{const a=-160+320*u;return dob(0,(a>0?-1:1)*t/2,a,(a>0?-1:1)*t/2)},Y=[[2.2,4.2,1],[-1,1,-1],[-4.2,-2.2,1]];return[{n:'Painel',q:2,c:0,o:rc(-9,-5,-.02,5),p:()=>({})},{n:'Painel',q:0,c:1,o:rc(.02,-5,9,5),p:m},...Y.flatMap(([a,b,s])=>[{n:'Tira',nm:1,c:2,th:.08,zl:s*(t/2+.05),o:rc(-3,a,0,b),p:()=>({})},{n:'Tira',nm:1,c:2,th:.08,zl:-s*(t/2+.05),o:rc(0,a,3,b),p:m}]),{n:'Tira de tecido',q:3,so:1,o:rc(-3,0,3,2)}]}},
+canudo:{sec:'art',v:[-.5,.42],nome:'Dobradiça de canudo',tipo:'Dobradiça',mov:'180°, um sentido',carga:2,dura:3,uso:'Portas pesadas, tampas de baú, peças que abrem muitas vezes por dia.',
+ passos:['Corte cinco pedaços de canudo grosso ou enrole papel numa vareta.','Cole três numa peça e dois na outra, alternados, rente à borda.','Passe um palito de churrasco sem ponta por dentro de todos.'],
+ conta:()=>`5 tubos × 1,9 cm = <b>9,5 cm</b>, com folga de 1 mm entre eles`,fis:'Aqui o papelão não dobra: ele gira em volta do eixo. O desgaste passa para o canudo e o palito, por isso dura muito mais. É a dobradiça de porta.',
+ pecas:t=>{const k=t/2+.6,m=u=>dob(0,k,-165*u,k);return[{n:'Lado',q:2,c:0,o:rc(-9,-5,-.1,5),p:()=>({})},{n:'Lado',q:0,c:1,o:rc(.1,-5,9,5),p:m},...[-4,-2,0,2,4].map((y,i)=>tubo(.6,.36,1.88,i%2?1:0,u=>({y,z:k,rx:90}))),{n:'Palito',nm:1,c:3,th:11.4,o:circ(0,0,.3),p:()=>({z:k,rx:90})}]}},
+sanfona:{sec:'art',nome:'Sanfona',tipo:'Dobradiça',mov:'Estica e encolhe',carga:0,dura:2,uso:'Pescoço que cresce, corpo de dragão, saia, fole, leque.',
+ passos:['Divida a tira em partes iguais.','Vinque uma linha pela frente e a seguinte pelo verso.','Dobre alternando. Papel cartão funciona melhor que papelão grosso.'],
+ conta:()=>`Comprimento = 6 × 3 × cos φ: vai de 17,4 cm (15°) a <b>4,7 cm</b> (75°)`,fis:'Cada dobra gira pouco, mas os giros se somam. A sanfona guarda energia como uma mola: solta, ela procura voltar.',v:[.5,.55],
+ pecas:t=>{const a=u=>75-60*u;return[...Array.from({length:6},(_,i)=>({n:'Parte',nm:1,c:i%2,o:rc(0,-4.5,3,4.5),p:u=>{const c=3*Math.cos(rad(a(u))),z=3*Math.sin(rad(a(u)));return{x:(i-3)*c,z:i%2?z:0,ry:(i%2?1:-1)*a(u)}}})),{n:'Tira única',so:1,o:rc(0,0,18,9),f:[3,6,9,12,15].map(x=>[[x,0],[x,9]])}]}},
+batente:{sec:'art',nome:'Cotovelo com batente',tipo:'Articulação',mov:'90°, com limite',carga:2,dura:2,uso:'Cotovelos e joelhos que não podem dobrar ao contrário.',
+ passos:['Corte a parte fixa com a ponta redonda e larga.','Cole dois calços onde o movimento deve parar.','Prenda a parte móvel com o pino. Um elástico entre as duas faz o braço voltar sozinho.'],
+ conta:()=>`Limite = distância entre os calços: <b>90°</b>. O cotovelo humano dobra perto de 145°`,fis:'O calço transforma giro livre em gesto humano. Ele recebe a pancada do fim do curso: cole bem e, se puder, use duas camadas.',v:[.35,.2],
+ pecas:t=>{const o=[[1.6,-9.7]];for(let a=-50;a<=230;a+=14)o.push([3.2*Math.cos(rad(a)),3.2*Math.sin(rad(a))]);o.push([-1.6,-9.7]);return[{n:'Parte fixa',c:0,o,h:[circ(0,0,.3)],p:()=>({})},{n:'Parte móvel',c:1,o:FORMAS.cap[1]().map(a=>[a[0]*3.2,a[1]*11-1.4]),h:[circ(0,0,.3)],p:u=>({z:t,rz:-90*u})},{n:'Calço de cima',c:2,o:rc(-2.8,.4,-1.65,1.6),p:()=>({z:t})},{n:'Calço de baixo',c:2,o:rc(.4,-2.8,1.6,-1.65),p:()=>({z:t})},{n:'Arruela',c:3,o:circ(0,0,.9),h:[circ(0,0,.3)],p:()=>({z:2*t})},pinoP(t/2,4.4*t)]}},
+serie:{sec:'art',nome:'Corpo em segmentos',tipo:'Articulação',mov:'Ondula',carga:0,dura:2,per:1,uso:'Cobras, dragões, rabos, a La Ursa que dança, trens.',
+ passos:['Corte segmentos iguais com um furo em cada ponta.','Sobreponha, sempre um por cima e o próximo por baixo.','Prenda com colchete ou barbante com nó, sem apertar.'],
+ conta:()=>`7 segmentos têm 6 juntas. Com 30° em cada uma: 6 × 30° = <b>180°</b> no total`,fis:'O movimento passa de um segmento para o outro com atraso, e o atraso vira onda. Quanto mais curto o segmento, mais suave a curva.',v:[.2,.25],
+ pecas:t=>{const pos=u=>{const r=[];let x=0,y=0,a=0;for(let i=0;i<7;i++){a=32*Math.sin(2*Math.PI*u-i*1.05);r.push([x,y,a]);x+=3.8*Math.cos(rad(a));y+=3.8*Math.sin(rad(a))}return r};return[...Array.from({length:7},(_,i)=>({n:'Segmento',q:i?0:6,c:i==6?2:i%2,o:i==6?[[-.9,-1.6],[2,-2.3],[5.6,-1.2],[6.6,0],[5.6,1.2],[2,2.3],[-.9,1.6]]:circ(1.9,0,1,28).map(a=>[1.9+(a[0]-1.9)*2.9,a[1]*1.9]),h:i==6?[circ(0,0,.28),circ(4.2,.6,.3)]:[circ(0,0,.28),circ(3.8,0,.28)],p:u=>{const q=pos(u)[i];return{x:q[0]-11,y:q[1],z:i%2?t:0,rz:q[2]}},...(i==6?{n:'Cabeça',q:1}:{})})),...[1,2,3,4,5,6].map(i=>pinoP(0,3*t,u=>{const q=pos(u)[i];return{x:q[0]-11,y:q[1],z:t/2}}))]}},
+giro:{sec:'art',nome:'Pescoço giratório',tipo:'Articulação',mov:'360°, na vertical',carga:3,dura:3,uso:'Cabeça de boneco, torre, carrossel, placa que gira.',
+ passos:['Enrole uma tira e feche o tubo de dentro. Cole-o na cabeça.','Enrole outra tira em volta dele, com 1 mm de folga, e cole-a no corpo.','Encaixe um tubo no outro. Passe vela ou parafina na superfície de contato.'],
+ conta:t=>`Tira = π × diâmetro: dentro 3,14 × 4,3 = 13,5 cm; fora 3,14 × 5,2 = <b>16,3 cm</b>`,fis:'O peso desce reto pelo tubo, então a junta aguenta carga enquanto gira. Quanto mais comprida a parte encaixada, menos a cabeça balança.',v:[.5,.3],
+ pecas:t=>{const a=u=>-80+160*u;return[{n:'Ombros',c:0,o:circ(0,0,1,30).map(q=>[q[0]*8,q[1]*5]),h:[circ(0,0,2.62,24)],p:()=>({rx:90,y:0})},tubo(2.6,2.2,6,0,()=>({rx:90,y:-2}),'Tubo de fora'),tubo(2.15,1.75,8,2,()=>({rx:90,y:0}),'Tubo de dentro'),{n:'Cabeça',nm:1,c:1,th:7,o:rc(-3.5,3.6,3.5,11),p:u=>({ry:a(u)})},...[-1.5,1.5].map(x=>({n:'Olho',nm:1,c:0,th:.3,zl:3.6,o:circ(x,8,.8),p:u=>({ry:a(u)})})),{n:'Nariz',nm:1,c:2,th:1.6,zl:4,o:rc(-.5,5.6,.5,7),p:u=>({ry:a(u)})},{n:'Tira do tubo de fora',so:1,o:rc(0,0,17.3,6),f:[[[16.3,0],[16.3,6]]]},{n:'Tira do tubo de dentro',so:1,o:rc(0,0,14.5,8),f:[[[13.5,0],[13.5,8]]]}]}},
+boca:{sec:'art',nome:'Mandíbula de puxar',tipo:'Mecanismo',mov:'Abre e fecha',carga:1,dura:2,uso:'Boca de boi, burrinha, jacaré, máscara que fala.',
+ passos:['Prenda a mandíbula atrás da cabeça com um pino.','Amarre um cordão na frente da mandíbula e deixe a ponta para baixo.','Ligue mandíbula e cabeça com um elástico. O cordão abre, o elástico fecha.'],
+ conta:()=>`Alavanca: cordão a 6,5 cm do pino e elástico a 8 cm. Equilíbrio: F × 6,5 = E × 8 → <b>F = 1,23 × E</b>`,fis:'A mandíbula é uma alavanca. Prender o cordão longe do pino exige menos força, mas pede um puxão mais comprido para a mesma abertura.',v:[.25,.15],
+ pecas:t=>{const a=u=>-26*u,J=p=>u=>gir(p,-3.5,0,a(u));return[{n:'Cabeça',c:0,o:[[-5.4,-.9],[5.6,.3],[6.3,2.2],[4.4,3.6],[3.6,6.6],[.6,8.6],[-3.4,8.2],[-5.6,5],[-6,1.6]],h:[circ(-3.5,0,.3)],p:()=>({})},{n:'Mandíbula',c:1,o:[[-1.8,-1],[0,-2.2],[7,-2.6],[9.2,-1.5],[9,.2],[3,.5],[0,1.2],[-1.8,.8]],h:[circ(0,0,.3),circ(6.5,-1.6,.22),circ(8,-.7,.22)],p:u=>({x:-3.5,z:-t,rz:a(u)})},{n:'Olho',nm:1,c:3,th:.3,zl:t/2+.1,o:circ(.6,5.4,.7),p:()=>({})},{fio:1,c:2,e:u=>{const[x,y]=J([6.5,-1.6])(u);return[[x,y,-t],[x,y-7,-t]]}},{n:'Argola',nm:1,c:2,o:circ(0,0,.9),h:[circ(0,0,.5)],p:u=>{const[x,y]=J([6.5,-1.6])(u);return{x,y:y-7.9,z:-t}}},{fio:1,c:3,e:u=>{const[x,y]=J([8,-.7])(u);return[[x,y,-1.7*t],[4.5,2,-1.7*t]]}},pinoP(-t/2,3.4*t,()=>({x:-3.5,z:-t/2}))]}},
+poli:{sec:'art',nome:'Polichinelo de cordão',tipo:'Mecanismo',mov:'Quatro membros juntos',carga:0,dura:2,uso:'Boneco plano que levanta braços e pernas com um puxão. Ótimo primeiro mecanismo.',
+ passos:['Prenda braços e pernas atrás do corpo com colchetes frouxos.','Com os membros caídos, amarre um cordão ligando os dois braços e outro ligando as duas pernas, pelos furos de dentro.','Una os dois a um cordão central que desce até a argola.'],
+ conta:()=>`Furo do cordão a 1,3 cm do pino, mão a 8 cm: a mão anda 8 ÷ 1,3 ≈ <b>6 vezes</b> o que o cordão anda`,fis:'Um puxão curto vira um gesto grande porque o cordão age perto do pino. O preço é força: ali é preciso puxar mais. O peso dos membros faz tudo voltar.',v:[Math.PI-.35,.12],
+ pecas:t=>{const w=u=>12+88*u,A=(s,u)=>gir([-1.1*s,.7],3.2*s,3.6,s*w(u)),L0=(s,g)=>gir([-1.6*s,.7],2.4*s,-4.6,s*g),g=u=>{const q=A(1,0)[1]-A(1,u)[1];let a=6,b=95;for(let i=0;i<24;i++){const m=(a+b)/2;L0(1,6)[1]-L0(1,m)[1]<q?a=m:b=m}return a},L=(s,u)=>L0(s,g(u)),M=(l,k)=>FORMAS.cap[1]().map(a=>[a[0]*2.2,a[1]*l-l+1.2]).concat(),orel=(s,l,e=1.6)=>{const m=[[1.1,-l+1],[1.1,.4],[.6,1.2],[-e,1.2],[-e-.2,.3],[-1.1,-.6],[-1.1,-l+1],[-.6,-l],[.6,-l]];return s>0?m:m.map(a=>[-a[0],a[1]]).reverse()};
+  const arm=(s,q)=>({n:'Braço',q,c:1,o:orel(s,8.6),h:[circ(0,0,.28),circ(-1.1*s,.7,.18)],p:u=>({x:3.2*s,y:3.6,z:-t,rz:s*w(u)})}),leg=(s,q)=>({n:'Perna',q,c:2,o:orel(s,8.8,2.1),h:[circ(0,0,.28),circ(-1.6*s,.7,.18)],p:u=>({x:2.4*s,y:-4.6,z:-t,rz:s*g(u)})}),zf=-1.8*t;
+  return[{n:'Corpo e cabeça',c:0,o:[[-3.4,-6],[3.4,-6],[4.4,4.6],[1.4,5.4],...Array.from({length:13},(_,i)=>{const a=rad(-55+i*290/12);return[2.8*Math.cos(a),8.3+2.8*Math.sin(a)]}),[-1.4,5.4],[-4.4,4.6]],h:[circ(3.2,3.6,.28),circ(-3.2,3.6,.28),circ(2.4,-4.6,.28),circ(-2.4,-4.6,.28)],p:()=>({})},arm(1,2),arm(-1,0),leg(1,2),leg(-1,0),
+   {fio:1,c:3,e:u=>{const a=A(-1,u),b=A(1,u);return[[...a,zf],[...b,zf]]}},{fio:1,c:3,e:u=>{const a=L(-1,u),b=L(1,u);return[[...a,zf],[...b,zf]]}},{fio:1,c:3,e:u=>[[0,A(1,u)[1],zf],[0,A(1,u)[1]-16.5,zf]]},{n:'Argola',nm:1,c:3,o:circ(0,0,.9),h:[circ(0,0,.5)],p:u=>({y:A(1,u)[1]-17.4,z:zf})},...[[3.2,3.6],[-3.2,3.6],[2.4,-4.6],[-2.4,-4.6]].map(([x,y])=>pinoP(0,3*t,()=>({x,y,z:-t/2})))]}},
+dedos2:{sec:'art',nome:'Mão com tendões',tipo:'Mecanismo',mov:'Dedos fecham',carga:1,dura:1,uso:'Mão de robô ou de boneco gigante que pega objetos leves.',
+ passos:['Recorte a mão e vinque três linhas em cada dedo.','Cole um pedaço de canudo em cada parte do dedo e na palma.','Passe um barbante por dentro, cole a ponta no fim do dedo e puxe pelo punho.'],
+ conta:()=>`3 dobras × 60° = <b>180°</b>: a ponta do dedo olha para a palma`,fis:'O barbante faz o papel do tendão. Ele passa afastado da dobra, e essa distância é o braço de alavanca: canudo mais alto fecha com menos força.',v:[.75,.5],
+ pecas:t=>{const Ls=[3,2.4,2.2],R=[],h=t/2+.4;for(const[k,y]of[-3.9,-1.3,1.3,3.9].entries()){const ch=u=>{let x=0,z=t/2,a=0;const r=[];for(const L of Ls){a-=60*Math.max(0,Math.min(1,u*1.25-k*.06));r.push({x,z,a});x+=L*Math.cos(rad(a));z-=L*Math.sin(rad(a))}return r},tp=(i,u,d,l)=>{const c=ch(u)[i],q=rad(c.a);return[c.x+d*Math.cos(q)+l*Math.sin(q),y,c.z-d*Math.sin(q)+l*Math.cos(q)]};
+   Ls.forEach((L,i)=>{R.push({nm:1,c:i%2?0:1,o:rc(.04,y-1.1,L-.02,y+1.1),p:u=>dob(ch(u)[i].x,ch(u)[i].z,ch(u)[i].a,t/2)});R.push(tubo(.36,.2,1.1,2,u=>{const q=tp(i,u,L/2,.4);return{x:q[0],y,z:q[2],ry:90+ch(u)[i].a}}))});
+   R.push(tubo(.36,.2,1.6,2,()=>({x:-2.4,y,z:h,ry:90})));R.push({fio:1,c:3,e:u=>[[-8.5-2.2*u,y*.3,h],[-3.2,y,h]]},{fio:1,c:3,e:u=>[[-1.6,y,h],tp(0,u,.95,.4)]},{fio:1,c:3,e:u=>[tp(0,u,2.05,.4),tp(1,u,.65,.4)]},{fio:1,c:3,e:u=>[tp(1,u,1.75,.4),tp(2,u,.55,.4)]})}
+  const o=[[-7,-2.6],[-5.5,-5],[0,-5]];for(const y of[-3.9,-1.3,1.3,3.9])o.push([0,y-1.1],[7.6,y-1.1],[7.6,y+1.1],[0,y+1.1]);o.push([0,5],[-5.5,5],[-7,2.6]);
+  return[{nm:1,c:0,o:[[-7,-2.6],[-5.5,-5],[0,-5],[0,5],[-5.5,5],[-7,2.6]],p:()=>({})},...R,{n:'Mão inteira',so:1,o,f:[-3.9,-1.3,1.3,3.9].flatMap(y=>[0,3,5.4].map(x=>[[x,y-1.1],[x,y+1.1]]))}]}},
+tesoura:{sec:'art',nome:'Braço de tesoura',tipo:'Mecanismo',mov:'Estica 2,5 vezes',carga:1,dura:2,uso:'Braço que salta, pescoço que cresce, boca de cena que abre.',
+ passos:['Corte seis barras iguais, com furos nas pontas e no meio exato.','Monte três cruzes e una as pontas, uma na outra.','Aperte as duas primeiras pontas: o braço se estica.'],
+ conta:()=>`Alcance = 3 × 8 × cos φ: de 9 cm (68°) a <b>22,6 cm</b> (20°)`,fis:'São losangos em série. Os lados não mudam, só os ângulos. O que você fecha na altura aparece no comprimento, multiplicado por três.',v:[.25,.2],
+ pecas:t=>{const a=u=>68-48*u,B=FORMAS.cap[1]().map(q=>[q[1]*9.4-4.7,-q[0]*1.6]),R=[],X=(k,u)=>(2*k+1)*4*Math.cos(rad(a(u)))-11,S=u=>4*Math.sin(rad(a(u)));for(let k=0;k<3;k++)for(const s of[1,-1])R.push({n:'Barra',q:k||s<0?0:6,c:s>0?0:1,o:B,h:[-4,0,4].map(x=>circ(x,0,.26)),p:u=>({x:X(k,u),z:s>0?0:t,rz:s*a(u)})});
+  for(let k=0;k<3;k++)R.push(pinoP(0,3*t,u=>({x:X(k,u),z:t/2})));for(let k=0;k<=3;k++)for(const s of[1,-1])R.push(pinoP(0,3*t,u=>({x:k*8*Math.cos(rad(a(u)))-11,y:s*S(u),z:t/2})));return R}},
+came:{sec:'art',nome:'Came e haste',tipo:'Mecanismo',mov:'Giro vira sobe e desce',carga:1,dura:2,per:1,uso:'Autômatos: pássaro que pula, coração que bate, barco no mar.',
+ passos:['Fure o disco fora do centro e cole-o num eixo de palito.','Passe o eixo pela caixa e ponha uma manivela de papelão.','A haste desce por uma fenda e apoia o pé sobre o disco. O peso dela mantém o contato.'],
+ conta:()=>`Subida = 2 × distância do furo ao centro = 2 × 1 = <b>2 cm</b>`,fis:'O disco descentrado transforma rotação em vaivém. Mude o contorno e o gesto muda: um caracol sobe devagar e cai de uma vez.',v:[.45,.2],
+ pecas:t=>{const y=u=>Math.cos(2*Math.PI*u)+2.6;return[{n:'Fundo da caixa',c:0,o:rc(-5,-4.4,5,7.4),h:[circ(0,0,.32)],p:()=>({z:-2})},{n:'Tampo com fenda',c:0,o:rc(-5,-2.2,5,2.2),h:[rc(-.75,-t*.65,.75,t*.65)],p:()=>({rx:90,y:7.4+t/2})},{n:'Came',c:2,o:circ(0,1,2.6,32),h:[circ(0,0,.3)],p:u=>({rz:-360*u})},{n:'Haste com pé',c:1,o:[[-2.2,0],[2.2,0],[2.2,.7],[.65,.7],[.65,8.6],[-.65,8.6],[-.65,.7],[-2.2,.7]],p:u=>({y:y(u)})},{n:'Pássaro',c:1,o:[[-2.6,8.4],[1,8.2],[2.2,9.4],[3.4,10],[2.3,10.5],[1.4,11.3],[.3,10.8],[-.6,9.8],[-3.4,10.2]],p:u=>({y:y(u),z:t})},{n:'Eixo',nm:1,c:3,th:6,o:circ(0,0,.3),p:()=>({z:0})},{n:'Manivela',c:3,o:[[-.7,-.6],[.7,-.6],[.7,3.4],[-.7,3.4]],h:[circ(0,0,.3)],p:u=>({z:2.8,rz:-360*u})},{n:'Pegador',nm:1,c:2,th:1.6,o:circ(0,2.7,.4),p:u=>({z:3.7,rz:-360*u})}]}}});
+const ARTMOD={gigante:[['giro','cabeça que olha o público'],['dedos2','mão que acena']],robo:[['giro','cabeça'],['dedos2','mãos']],boi:[['boca','boca do boi'],['serie','rabo']],girafa:[['sanfona','pescoço que cresce'],['serie','rabo']],vara:[['poli','todos os membros num puxão'],['batente','cotovelos e joelhos']],farol:[['giro','lanterna que gira']],fachada:[['fita','porta e janelas'],['vaivem','painéis dobráveis']],vazio:[['fita','tampa'],['came','caixa de autômato']],urso:[['boca','focinho que abre']],burra:[['boca','boca'],['giro','pescoço solto']],asas:[['vaivem','asas que batem']],leque:[['pino','base das varetas']],elmo:[['pino','protetores de orelha']],capota:[],ogum:[['pino','ferramentas na barra']],guerreiro:[['fita','portas da igreja']],pandeiro:[['pino','platinelas']],estandarte:[['fita','pano que dobra para transporte']]};
+function novo(k){const m=MODELOS[k],P={v:1,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:m[0],mod:k,partes:m[2](),pal:PAL[{robo:'Litoral',boi:'Guerreiro',girafa:'Barro',arco:'Barro',fachada:'Litoral',farol:'Litoral',pedestal:'Kraft',vazio:'Kraft'}[k]||'Frevo'].slice(),mat:'c',W:120,Hf:100,tab:3,rev:150,lastro:0,ok:{}};if(m[3])Object.assign(P,m[3]);if(ADR[k])P.pal=PAL[{conico:'Frevo',palheta:'Kraft',urso:'Barro',burra:'Barro',tricornio:'Guerreiro',estandarte:'Guerreiro',pandeiro:'Frevo',asas:'Litoral'}[k]||'Frevo'].slice();if(ADR[k]?.pal)P.pal=ADR[k].pal.slice();if(k=='conico')P.pal=['#f1ebdf','#e6ddcc','#efe7d8','#d8cfbd','#fffdf8','#2b2620'];if(k=='palheta')P.pal[5]='#1d1a18';if(k=='burra')P.pal[1]='#c8323c';if(k=='girafa')P.pal=['#e8b04a','#8a4a22','#f0c987','#d9772b','#fff3da','#2a1a12'];return P}
+</script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/jspdf.umd.min.js" defer></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const f=(v,d=1)=>(Math.abs(v)<10**-d/2?0:v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+const kg=m=>m<1?f(m*1000,0)+' g':f(m,1)+' kg';
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+const E={j:'cruz',a:'fita',u:0,t:null,g:0};let P,sel=0,tab='montar',ph,pcs,sheets,hist=[],hi=-1,cg=true,sil=false,hum=false,unf=0,tilt=0,psc='mini10';
+let tt;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)};
+const HEX=/^#[0-9a-f]{6}$/i;
+// projeto vindo de arquivo: confere tipos antes de usar
+function clean(o){if(!o||!Array.isArray(o.partes)||!o.partes.length)throw 0;const n=(v,d,a,b)=>Number.isFinite(+v)?Math.min(b,Math.max(a,+v)):d,B=novo('vazio');
+ return{...B,id:String(o.id||B.id).replace(/[^\w]/g,'').slice(0,20)||B.id,nome:String(o.nome||'Projeto').slice(0,60),mod:MODELOS[o.mod]?o.mod:'vazio',...(MODELOS[o.mod]?.[3]||{}),circ:n(o.circ,58,40,75),mat:MAT[o.mat]?o.mat:'c',W:n(o.W,120,20,400),Hf:n(o.Hf,100,20,400),tab:n(o.tab,3,.5,10),rev:n(o.rev,150,0,2000),lastro:n(o.lastro,0,0,200),pal:B.pal.map((c,i)=>HEX.test(o.pal?.[i])?o.pal[i]:c),ok:Object.fromEntries(Object.keys(o.ok||{}).slice(0,200).map(k=>[k.slice(0,80),!!o.ok[k]])),
+ partes:o.partes.slice(0,80).map(q=>{const c={nome:String(q.nome||'Peça').slice(0,40),w:n(q.w,10,.5,400),h:n(q.h,10,.5,400),x:n(q.x,0,-500,500),y:n(q.y,0,-500,500),z:n(q.z,0,-500,500),rx:n(q.rx,0,-360,360),ry:n(q.ry,0,-360,360),rz:n(q.rz,0,-360,360),c:Math.round(n(q.c,0,0,5)),par:!!q.par,cabeca:!!q.cabeca};
+  return q.tipo=='chapa'?{tipo:'chapa',...c,forma:FORMAS[q.forma]?q.forma:'ret',cam:Math.round(n(q.cam,1,1,6)),fw:n(q.fw,0,0,400),fh:n(q.fh,0,0,400)}:{tipo:'solido',...c,d:n(q.d,10,.5,400),n:Math.round(n(q.n,4,3,24)),tl:n(q.tl,100,0,200),tp:n(q.tp,100,0,200),fundo:!!q.fundo,tampa:!!q.tampa}})}}
+
+/* ===== 3D ===== */
+let R,scene,cam,grp,az=.55,el=.18,zoom=1,meshes=[],ray;const cv=$('view');
+try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(32,1,1,8000);ray=new THREE.Raycaster();
+ scene.add(new THREE.HemisphereLight(0xffffff,0x8a6a48,.72));const l=new THREE.DirectionalLight(0xfff4e0,.62);l.position.set(-.6,1,.9);scene.add(l)}catch(e){R=null;cv.replaceWith(Object.assign(document.createElement('p'),{textContent:'Este navegador não mostra 3D. Os moldes e os cálculos funcionam normalmente.',style:'padding:60px 16px'}))}
+const V=a=>new THREE.Vector3(...a);
+function geoOf(q,m,u){const pos=[],ln=[],tri=(a,b,c)=>pos.push(...a,...b,...c),X=a=>u==null?xf(q,a,m):a;
+ if(q.tipo=='chapa'){const o=plate(q),t=thick(q,P),hl=hole(q),v2=a=>a.map(b=>new THREE.Vector2(...b)),oh=hl?o.concat(hl):o,ix=THREE.ShapeUtils.triangulateShape(v2(o),hl?[v2(hl)]:[]);
+  for(const z of[t,0])for(const i of ix)tri(...i.map(k=>X([...oh[k],z])));
+  for(const o of hl?[plate(q),hl]:[plate(q)])o.forEach((a,i)=>{const b=o[(i+1)%o.length],A=X([...a,0]),B=X([...b,0]),C=X([...b,t]),D=X([...a,t]);tri(A,B,C);tri(A,C,D);ln.push(...D,...C)})}
+ else for(const F of faces(q,u||0)){const w=F.map(X);for(let i=1;i<w.length-1;i++)tri(w[0],w[i],w[i+1]);w.forEach((a,i)=>ln.push(...a,...w[(i+1)%w.length]))}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(ln,3));return[g,e]}
+function wipe(g){g.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});scene.remove(g)}
+function build(){if(!R)return;if(isE()){encScene(cur(),E.u);draw();return}if(grp)wipe(grp);grp=new THREE.Group();const body=new THREE.Group();grp.add(body);meshes=[];const un=tab=='mat'&&unf>0&&P.partes[sel]?.tipo=='solido';
+ P.partes.forEach((q,i)=>{if(un&&i!=sel)return;for(const m of un?[0]:copies(q)){const[g,e]=geoOf(q,m,un?unf:null);
+  const M=new THREE.Mesh(g,sil?new THREE.MeshBasicMaterial({color:0x17110b,side:2}):new THREE.MeshLambertMaterial({color:P.pal[q.c],side:2,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));M.userData.i=i;body.add(M);meshes.push(M);
+  if(!sil)body.add(new THREE.LineSegments(e,new THREE.LineBasicMaterial({color:i==sel&&tab=='montar'?0x1238b0:0x2a1c0f,transparent:true,opacity:i==sel&&tab=='montar'?1:.45})))}});
+ if(!un){const lo=ph.lo;
+  if(!P.uso){const gr=new THREE.Mesh(new THREE.CircleGeometry(Math.max(40,ph.H*.75),48),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.1,depthWrite:false}));gr.rotation.x=-Math.PI/2;gr.position.y=lo-.3;grp.add(gr)}
+  let gc=V(ph.cg);
+  if(tilt&&tab=='fis'&&ph.edge&&!P.mao){const e=ph.edge,o=new THREE.Vector3(e.a[0],lo,e.a[1]),ax=new THREE.Vector3(e.b[0]-e.a[0],0,e.b[1]-e.a[1]).normalize(),n=new THREE.Vector3(e.n[0],0,e.n[1]);let t=rad(tilt>ph.ang?90:tilt);const T=k=>new THREE.Matrix4().makeTranslation(o.x,o.y,o.z).multiply(new THREE.Matrix4().makeRotationAxis(ax,k)).multiply(new THREE.Matrix4().makeTranslation(-o.x,-o.y,-o.z));
+   if(gc.clone().applyMatrix4(T(.05)).sub(gc).dot(n)<0)t=-t;const M=T(t);body.applyMatrix4(M);gc.applyMatrix4(M)}
+  if(cg&&!sil&&!P.mao&&ph.hull.length>2){const mk=(g,m)=>{m.depthTest=false;m.transparent=true;const o=new THREE.Object3D();g.renderOrder=9;grp.add(g)};const mt=new THREE.LineBasicMaterial({color:0x1238b0});
+   mk(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ph.hull.map(a=>new THREE.Vector3(a[0],lo,a[1]))),mt),mt);const m2=mt.clone();mk(new THREE.Line(new THREE.BufferGeometry().setFromPoints([gc,new THREE.Vector3(gc.x,lo,gc.z)]),m2),m2);
+   const m3=new THREE.MeshBasicMaterial({color:0x1238b0}),b=new THREE.Mesh(new THREE.SphereGeometry(ph.H*.018,16,12),m3);b.position.copy(gc);mk(b,m3)}
+  if(P.uso&&cg&&!sil){const m=new THREE.MeshBasicMaterial({color:0x1238b0,depthTest:false,transparent:true}),b=new THREE.Mesh(new THREE.SphereGeometry(ph.H*.022,16,12),m);b.renderOrder=9;b.position.copy(gc);grp.add(b)}
+  if(hum&&P.uso){const H=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:sil?0x6b5236:0x7d6146}),[X,Y,Z]=P.pos,add=(g,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(X+x,Y+y,Z+z);H.add(o);return o},bx=(w,h,d,x,y,z=0)=>add(new THREE.BoxGeometry(w,h,d),x,y,z);add(new THREE.SphereGeometry(1,24,18),0,158.3,0).scale.set(7.8,11.7,9.6);add(new THREE.CylinderGeometry(5.2,6,12,14),0,143,-1);
+   if(P.uso=='cabeca')bx(40,14,19,0,133,-1);else if(P.uso=='pescoco')bx(40,42,17,0,119,0);else{bx(38,56,18,0,111);bx(13,83,14,-9,41.5);bx(13,83,14,9,41.5);bx(8,60,10,-24,108);bx(8,60,10,24,108)}grp.add(H);grp.userData.H=H}
+  else if(hum){const m=new THREE.MeshBasicMaterial({color:0x4a3823,transparent:true,opacity:.5}),x=Math.max(...ph.box)+35;const bx=(w,h,d,X,Y)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x+X,lo+Y,0);grp.add(o)};bx(13,80,14,-8,40);bx(13,80,14,8,40);bx(38,58,18,0,110);bx(9,60,11,-25,108);bx(9,60,11,25,108);const c=new THREE.Mesh(new THREE.SphereGeometry(11,18,14),m);c.scale.y=1.2;c.position.set(x,lo+156.5,0);grp.add(c)}}
+ scene.add(grp);draw()}
+function look(w,h){const b=grp.userData.box||new THREE.Box3().setFromObject(grp.children[0]),c=(grp.userData.H&&b.expandByObject(grp.userData.H),b.getCenter(new THREE.Vector3())),z=b.getSize(new THREE.Vector3());let r=z.length()/2;if(hum&&tab!='mat'&&!grp.userData.box&&!P.uso)r=Math.max(r,(ph.hi-ph.lo+190)/2.2);cam.aspect=w/h;const fv=rad(16),fh=Math.atan(Math.tan(fv)*cam.aspect),D=r/Math.sin(Math.min(fv,fh))*.93/zoom;cam.position.set(c.x+D*Math.sin(az)*Math.cos(el),c.y+D*Math.sin(el),c.z+D*Math.cos(az)*Math.cos(el));cam.lookAt(c);cam.updateProjectionMatrix()}
+function draw(){if(!R||!grp)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(w,h,false);look(w,h);R.render(scene,cam)}
+if(R){const ro=new ResizeObserver(draw);ro.observe(cv);const pt=new Map();let mv=0,pd=0;
+ cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch{}pt.set(e.pointerId,[e.clientX,e.clientY]);mv=0;pd=0});
+ cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);mv+=Math.abs(dx)+Math.abs(dy);
+  if(pt.size==2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom=Math.min(6,Math.max(.4,zoom*d/pd));pd=d}else{az-=dx*.009;el=Math.min(1.5,Math.max(-.5,el+dy*.007))}draw()});
+ const up=e=>{const one=pt.size==1;pt.delete(e.pointerId);pd=0;if(e.type=='pointerup'&&one&&mv<6){const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);const h=ray.intersectObjects(meshes)[0];if(h){sel=h.object.userData.i;if(isE())return;if(tab!='mat')tab='montar';render()}}};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(6,Math.max(.4,zoom*Math.exp(-e.deltaY*.001)));draw()},{passive:false})}
+function thumbs(){const o={};if(!R)return o;const S=[P,sel,tab,cg,hum,sil,az,el,zoom,ph];[sel,tab,cg,hum,sil,az,el,zoom]=[-1,'x',false,false,false,.6,.2,1.05];
+ for(const k in MODELOS){P=novo(k);calc(true);build();R.setPixelRatio(1);R.setSize(220,220,false);look(220,220);R.render(scene,cam);o[k]=cv.toDataURL('image/png')}[P,sel,tab,cg,hum,sil,az,el,zoom,ph]=S;build();return o}
+
+/* ===== Estado ===== */
+function calc(q){ph=physics(P);let mx=[0];for(const a of P.partes)for(const F of wfaces(a,0))for(const v of F)mx.push(Math.abs(v[0]));ph.box=mx;if(!q){pcs=pieces(P,P.W-2,P.Hf-2,P.tab);sheets=pack(pcs,P.W-2,P.Hf-2,1)}}
+function stats(){$('sH').textContent=ph.H>=100?f(ph.H/100,2)+' m':f(ph.H,1)+' cm';$('sM').textContent=kg(ph.m);$('sF').textContent=sheets.length;$('sTl').textContent=P.uso?'Usa-se em':'Tomba com';$('sT').textContent=P.uso?{cabeca:'cabeça',mao:'mão',corpo:'corpo',pescoco:'pescoço'}[P.uso]:P.mao?'na mão':ph.ang<=0?'não para':f(ph.ang,0)+'°'}
+function live(){calc();stats();build();store.set('vinco.atual',P)}
+function commit(){const j=JSON.stringify(P);if(hist[hi]==j)return;hist=hist.slice(0,hi+1);hist.push(j);if(hist.length>60)hist.shift();hi=hist.length-1;btns()}
+const btns=()=>{$('bUn').disabled=hi<1;$('bRe').disabled=hi>=hist.length-1};
+function render(){sel=Math.min(sel,P.partes.length-1);$('nome').value=P.nome;live();$('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button role="tab" data-tab="${k}" aria-selected="${k==tab}">${v[0]}</button>`).join('');$('panel').innerHTML=TABS[tab][1]();btns();const en=isE();$('vPlay').textContent=tab=='art'?'Ver movendo':'Ver encaixando';document.querySelector('.stats').style.display=en?'none':'';for(const i of['vCg','vSil','vHum'])$(i).hidden=en;$('vPlay').hidden=!en;{const l=$('tabs'),b=l.querySelector('[aria-selected=true]');l.scrollLeft=b.offsetLeft-l.offsetLeft-l.clientWidth/2+b.offsetWidth/2}if(en){const l=$('encs'),b=l.querySelector('[aria-pressed=true]');l.scrollLeft=b.offsetLeft-l.offsetLeft-l.clientWidth/2+b.offsetWidth/2}}
+const load=(o,h=true)=>{P=o;sel=Math.max(0,P.partes.findIndex(q=>q.cabeca));tilt=0;unf=0;zoom=1;if(h)commit();render()};
+const fld=(l,k,v,a,b,st=1,u='cm')=>`<div class="f"><label for="n-${k}">${l}</label><input type="range" id="r-${k}" data-k="${k}" aria-label="${l}" min="${a}" max="${Math.max(b,v)}" step="${st}" value="${v}"><input type="number" id="n-${k}" data-k="${k}" step="any" value="${+(+v).toFixed(2)}" title="${u}"></div>`;
+const chk=(l,k,v)=>`<label class="chk"><input type="checkbox" id="c-${k}" data-k="${k}" ${v?'checked':''}>${l}</label>`;
+
+/* ===== Abas ===== */
+const tMontar=()=>{const q=P.partes[sel],S=q.tipo=='solido';return`
+<h2>Peças do projeto</h2><p class="soft small">Toque numa peça aqui ou no modelo. Medidas em centímetros.</p>
+<div class="parts">${P.partes.map((a,i)=>`<button data-sel="${i}" aria-pressed="${i==sel}"><i class="dot" style="background:${P.pal[a.c]}"></i>${esc(a.nome)}${a.par?' (par)':''}</button>`).join('')}</div>
+<div class="row"><button data-do="addS">+ Sólido</button><button data-do="addC">+ Chapa recortada</button></div>
+<h2>Ajustar: ${esc(q.nome)}</h2>
+<div class="two"><label class="small">Nome<input type="text" id="i-nome" data-k="nome" maxlength="40" value="${esc(q.nome)}"></label>${S?'':`<label class="small">Recorte<select id="i-forma" data-k="forma">${Object.entries(FORMAS).map(([k,v])=>`<option value="${k}" ${k==q.forma?'selected':''}>${v[0]}</option>`).join('')}</select></label>`}</div>
+<h3>Forma</h3>
+${S?fld('Lados','n',q.n,3,16):''}${fld('Largura','w',q.w,1,120,.5)}${S?fld('Profundidade','d',q.d,1,120,.5):''}${fld('Altura','h',q.h,1,150,.5)}
+${S?fld(q.n==4?'Topo, largura %':'Topo %','tl',q.tl,0,150,1,'%')+(q.n==4?fld('Topo, prof. %','tp',q.tp,0,150,1,'%'):''):fld('Camadas','cam',q.cam,1,6,1,'')+fld('Furo, largura','fw',q.fw||0,0,60,.5)+fld('Furo, altura','fh',q.fh||0,0,60,.5)}
+${S?`<p class="soft small">Topo 100% faz prisma ou caixa; 0% faz pirâmide; no meio, tronco. Com 12 lados ou mais, fica quase um cilindro ou cone.</p><div class="row">${chk('Com fundo','fundo',q.fundo)}${chk('Com tampa','tampa',q.tampa)}</div>`:''}
+${chk('Par espelhado (esquerda e direita)','par',q.par)}
+<h3>Lugar</h3>
+${fld('Para o lado','x',q.x,-100,100,.5)}${fld('Altura do chão','y',q.y,0,220,.5)}${fld('Para a frente','z',q.z,-100,100,.5)}
+<div class="row"><button data-do="stack">Apoiar em cima de tudo</button><button data-do="floor">Pôr no chão</button></div>
+<h3>Giro (graus)</h3>${fld('Tombar','rx',q.rx,-180,180,1,'°')}${fld('Virar','ry',q.ry,-180,180,1,'°')}${fld('Inclinar','rz',q.rz,-180,180,1,'°')}
+<h3>Cor</h3><div class="row">${P.pal.map((c,i)=>`<button data-cor="${i}" aria-pressed="${q.c==i}" aria-label="Cor ${i+1}" style="width:48px;padding:5px"><i style="display:block;height:28px;background:${c}"></i></button>`).join('')}</div>
+<div class="row" style="margin-top:16px"><button data-do="dup">Duplicar</button><button data-do="del" ${P.partes.length<2?'disabled':''}>Excluir peça</button></div>
+${P.uso=='cabeca'?`<h2>Medida da cabeça</h2><p>Passe a fita métrica na testa, acima das orelhas. O modelo já tem uma pequena folga para o forro.</p><div class="row" style="margin-top:6px"><input type="number" id="cab" min="40" max="75" step="0.5" value="${P.circ||58}" aria-label="Contorno da cabeça em cm" style="width:120px"><button data-do="circ">Ajustar à cabeça (cm)</button></div>`:''}
+<h2>Tamanho do projeto inteiro</h2><p>Aumente ou reduza tudo na mesma proporção.</p>
+<div class="row"><input type="number" id="alt" value="${+ph.H.toFixed(1)}" min="5" max="500" aria-label="Altura total em cm" style="width:120px"><button data-do="scale">Aplicar altura (cm)</button></div>
+<p class="small soft" style="margin-top:6px">Dobrar a altura multiplica a área de papelão, e o peso, por 4.</p>`};
+
+const lim=(v,a)=>v<a;
+function pcSVG(a,fs){fs=fs||Math.max(a.w,a.h)/17;const m=fs*1.2,pt=q=>q[0].toFixed(2)+','+(a.h-q[1]).toFixed(2);
+ return`<svg viewBox="${-m} ${-m} ${a.w+2*m} ${a.h+2*m}" role="img" aria-label="Molde ${esc(a.nome)}"><polygon class="cut" points="${a.cut.map(pt).join(' ')}"/>${a.hole?`<polygon class="cut" style="fill:var(--bg)" points="${a.hole.map(pt).join(' ')}"/>`:''}${a.fold.map(l=>`<path class="fold" d="M${pt(l[0])}L${pt(l[1])}"/>`).join('')}${a.lab.map((l,i,L)=>{const t=l.dim?f(l.dim,1):l.s;if(l.dim&&(l.off=L.slice(0,i).some(o=>o.dim&&!o.off&&Math.abs(o.p[0]-l.p[0])<fs*2.4&&Math.abs(o.p[1]-l.p[1])<fs*1.1)))return'';if(!l.dim&&(l.w<t.length*fs*.45||a.h<fs*4))return'';return`<text x="${l.p[0].toFixed(2)}" y="${(a.h-l.p[1]+(l.dim?0:fs*1.3)).toFixed(2)}" font-size="${fs*(l.dim?.95:.8)}" text-anchor="middle" dominant-baseline="middle" ${l.dim?`stroke="var(--bg)" stroke-width="${fs*.25}" paint-order="stroke"`:'opacity=".7"'}>${t}</text>`}).join('')}</svg>`}
+const tMoldes=()=>{const big=pcs.some(a=>a.emenda),use=pcs.reduce((s,a)=>s+Math.abs(shoe(a.cut))*a.qtd,0)/(sheets.length*P.W*P.Hf);return`
+<h2>Papelão</h2>
+<div class="two"><label class="small">Tipo<select id="g-mat" data-g="mat">${Object.entries(MAT).map(([k,v])=>`<option value="${k}" ${k==P.mat?'selected':''}>${v.nome}</option>`).join('')}</select></label>
+<label class="small">Largura da folha (cm)<input type="number" id="g-W" data-g="W" min="20" max="400" value="${P.W}"></label><label class="small">Altura da folha (cm)<input type="number" id="g-Hf" data-g="Hf" min="20" max="400" value="${P.Hf}"></label><label class="small">Aba de cola (cm)<input type="number" id="g-tab" data-g="tab" min="0.5" max="10" step="0.5" value="${P.tab}"></label></div>
+<h2>Imprimir os moldes</h2>
+<p>Teste primeiro numa maquete de papel grosso. Ela mostra erros de forma antes de gastar papelão.</p>
+<div class="row" style="margin-top:8px"><select id="psc" style="width:auto;max-width:100%"><option value="mini10">Maquete 1:10</option><option value="mini5">Maquete 1:5</option><option value="real">Tamanho real, em folhas A4</option></select><button class="main" data-do="pdf">Baixar PDF</button></div>
+<p class="small soft" id="pinfo" style="margin-top:6px">${pinfo()}</p>
+<h2>${pcs.length} moldes, ${pcs.reduce((s,a)=>s+a.qtd,0)} recortes</h2>
+<p class="small soft">Linha cheia: cortar. Tracejado azul: vincar e dobrar. Os números são centímetros. Os moldes das paredes estão vistos por fora; as ondas do papelão vão na vertical.${big?' <span class="no">Há peças maiores que a folha: junte as partes de topo e reforce por dentro com uma tira de 6 cm.</span>':''}</p>
+<div class="pcs" style="margin-top:10px">${pcs.map((a,i)=>`<div class="pc"><b>${i+1}. ${esc(a.nome)}</b><div class="small soft">Cortar ${a.qtd}× · ${f(a.w)} × ${f(a.h)} cm${a.q.par&&a.q.tipo=='chapa'?' · vire metade ao contrário':''}</div>${pcSVG(a)}</div>`).join('')}</div>
+<h2>Plano de corte: ${sheets.length} ${sheets.length>1?'folhas':'folha'} de ${f(P.W)} × ${f(P.Hf)} cm</h2>
+<p class="small soft">Aproveitamento de ${f(use*100,0)}%. As sobras servem para reforços internos.</p>
+<div class="sheets" style="margin-top:10px">${sheets.map((h,k)=>`<div class="sheet"><b>Folha ${k+1}</b><svg viewBox="0 0 ${P.W} ${P.Hf}" role="img" aria-label="Folha ${k+1}"><rect width="${P.W}" height="${P.Hf}" fill="none" stroke="var(--ink)" stroke-width=".8"/>${h.it.map(o=>{const pt=q=>{const[x,y]=o.r?[q[1],q[0]]:[q[0],o.p.h-q[1]];return(1+o.x+x).toFixed(1)+','+(1+o.y+y).toFixed(1)};return`<polygon class="cut" points="${o.p.cut.map(pt).join(' ')}"/>${o.p.hole?`<polygon class="cut" style="fill:var(--bg)" points="${o.p.hole.map(pt).join(' ')}"/>`:''}${o.w>6&&o.h>5?`<text x="${1+o.x+o.w/2}" y="${1+o.y+o.h/2}" font-size="${Math.min(7,o.h*.6)}" text-anchor="middle" dominant-baseline="middle">${o.i+1}</text>`:''}`}).join('')}</svg></div>`).join('')}</div>`};
+
+function wind(){ // área frontal por projeção
+ const S=120,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true}),w=Math.max(...ph.box)*2+2,k=(S-2)/Math.max(w,ph.H);x.fillStyle='#000';
+ for(const q of P.partes)for(const m of copies(q))for(const F of wfaces(q,m)){x.beginPath();F.forEach((a,i)=>x[i?'lineTo':'moveTo'](S/2+a[0]*k,S-1-(a[1]-ph.lo)*k));x.closePath();x.fill()}
+ const d=x.getImageData(0,0,S,S).data;let A=0,y=0;for(let i=0;i<S*S;i++){const a=d[i*4+3]/255;A+=a;y+=a*(S-1-(i/S|0))}y=y/A/k;A=A/k/k/1e4;const v=Math.sqrt(Math.max(0,2*ph.m*G*Math.max(0,ph.dz)/(1.2*1.2*A*y)));return{A,y,v:v*3.6}}
+const tiltTxt=()=>tilt>ph.ang?`<span class="no">${f(tilt,0)}°: tomba. O fio de prumo saiu da base.</span>`:`${f(tilt,0)}°: volta para o lugar. O fio de prumo ainda cai dentro da base.`;
+const tVest=()=>{const m=ph.m,c=ph.cg,N=m*G;if(P.uso=='pescoco')return`<h2>O peso fica no pescoço e no colo</h2><div class="calc">Peso = massa × gravidade<br>${f(m,3)} kg × 9,81 = <b>${f(N,2)} N</b></div><p>${P.mod=='masai'?'O disco largo apoia nos ombros e espalha a carga por uma área grande, por isso incomoda pouco. Como o furo é menor que a cabeça, corte os anéis atrás e faça um fecho.':'Um cordão fino concentra a força numa linha estreita: pressão é força dividida pela área. Use fita larga na nuca para dar conforto.'}</p>`;if(P.uso=='cabeca'){const h=c[1]-P.pos[1]-150,t=N*h/100*.5;return`<h2>O peso fica na cabeça</h2><p>O ponto azul é o centro de gravidade. Quanto mais alto ele está, mais o pescoço trabalha quando a pessoa se inclina.</p>
+<div class="calc">Esforço no pescoço ao inclinar 30°<br>peso × altura acima do pescoço × sen 30°<br>${f(N,2)} N × ${f(h/100,2)} m × 0,5 = <b>${f(t,2)} N·m</b></div><div class="calc">Desvio do centro: <b>${f(Math.abs(c[2]),1)} cm</b> ${Math.abs(c[2])<.8?'(equilibrado)':c[2]>0?'para a frente: compense com enfeite atrás':'para trás: compense com enfeite na frente'}</div>
+<p>Ganhe conforto baixando o peso: use papelão fino no alto e deixe o mais grosso só no aro. Prenda com elástico sob o queixo se houver dança.</p>`}
+ if(P.uso=='mao'){const d=Math.hypot(c[1]-P.pega,c[0]);return`<h2>Uma alavanca na mão</h2><p>A mão é o apoio. O ponto azul mostra onde o peso se concentra; a distância entre os dois decide se o objeto parece leve.</p><div class="calc">Esforço no punho, objeto na horizontal<br>peso × distância = ${f(N,2)} N × ${f(d/100,2)} m = <b>${f(N*d/100,2)} N·m</b></div><p>Para deixar mais leve na mão, ponha peso no cabo ou tire da ponta. ${c[1]>P.pega?'Com o centro acima da mão, o objeto quer cair para o lado e pede ajuste o tempo todo.':'Com o centro abaixo da mão, ele se estabiliza sozinho.'}</p>`}
+ return`<h2>O peso vai no corpo</h2><p>Duas alças largas dividem a carga entre os ombros.</p><div class="calc">Cada ombro: ${f(N,1)} N ÷ 2 = <b>${f(N/2,1)} N</b> (como ${kg(m/2)})</div><div class="calc">Centro de gravidade ${Math.abs(c[2])<1?'<b>sobre o corpo</b>':`<b>${f(Math.abs(c[2]),0)} cm</b> ${c[2]>0?'à frente':'atrás'} do corpo`}<br>Tendência de girar: ${f(N,1)} N × ${f(Math.abs(c[2])/100,2)} m = <b>${f(N*Math.abs(c[2])/100,2)} N·m</b></div><p>${Math.abs(c[2])<1?'Está bem distribuído.':'Um cinto na cintura impede que a peça gire e puxe os ombros.'} Faça pausas nos ensaios.</p>`};
+const tFis=()=>{const cols=P.partes.filter(q=>!P.uso&&q.tipo=='solido'&&q.tl==100&&(q.n!=4||q.tp==100)&&!q.rx&&!q.rz&&q.h>=8&&q.w>=6);let st='';
+ if(P.uso)st=tVest();else if(P.mao)st=`<h2>Este boneco é sustentado pela mão</h2><p>Ele não precisa parar em pé. O ponto que importa é onde a vara prende: acima do centro de gravidade o corpo balança e volta sozinho; abaixo, tende a girar.</p><div class="calc">Centro de gravidade a <b>${f(ph.cg[1]-P.partes.reduce((m,q)=>q.nome=='Tronco'?q.y:m,0),1)} cm</b> da borda de baixo do tronco</div>`;
+ else{const w=wind(),good=ph.ang>=15;st=`<h2>${ph.ang<=0?'Assim ele cai sozinho':good?'Fica em pé com folga':'Fica em pé, mas tomba fácil'}</h2>
+<p>O ponto azul é o centro de gravidade. Enquanto a linha que desce dele cair dentro do contorno da base, a peça fica em pé.</p>
+<div class="calc">tan θ = distância até a borda ÷ altura do centro<br>tan θ = ${f(ph.dist)} ÷ ${f(ph.cg[1]-ph.lo)} → <b>θ = ${f(ph.ang)}°</b></div>
+${ph.ang>0?`<label for="tilt"><b>Incline e veja</b></label><input type="range" id="tilt" min="0" max="60" value="${tilt}"><p id="tiltT">${tiltTxt()}</p>`:''}
+<h3>Lastro na base</h3>${fld('Peso extra (kg)','lastro',P.lastro,0,15,.1,'kg').replaceAll('data-k','data-g')}
+<p>${ph.need?`Para resistir a 15° de inclinação, ponha cerca de <b>${f(ph.need)} kg</b> no fundo (areia ou garrafas com água).`:'Sem lastro, já passa dos 15° usados aqui como margem de segurança.'}</p>
+<h3>Empurrão no topo</h3><div class="calc">F = peso × distância ÷ altura<br>F = ${f(ph.m*G)} N × ${f(Math.max(0,ph.dist))} ÷ ${f(ph.H)} = <b>${f(ph.push)} N</b> (como ${kg(ph.push/G)} na mão)</div>
+<h3>Vento de frente</h3><div class="calc">Área que pega vento: ${f(w.A,2)} m²<br>Começa a tombar perto de <b>${f(w.v,0)} km/h</b></div><p class="small soft">Estimativa com coeficiente de arrasto 1,2 e sem ninguém segurando. Rajadas passam disso: ao ar livre, amarre ou segure.</p>`}
+ return st+`<h2>De onde vem o peso</h2><div class="calc">massa = área × (papelão + revestimento)<br>${f(ph.area/1e4,2)} m² × (${f(MAT[P.mat].g*1000,0)} + ${f(P.rev,0)}) g/m² ${P.lastro?'+ '+kg(P.lastro)+' ':''}= <b>${kg(ph.m)}</b></div>
+${fld('Cola, papel e tinta (g/m²)','rev',P.rev,0,800,10,'g/m²').replaceAll('data-k','data-g')}
+<p class="small soft">Tinta: perto de 150. Papietagem de 3 camadas: 300 ou mais. As abas não entram na conta.</p>
+${P.mod=='gigante'?'<p>Se alguém vai vestir o boneco, compare com o peso da pessoa: para mochilas costuma-se recomendar no máximo 10%. Reveze quem carrega.</p>':''}
+${P.mod=='arco'?'<h2>Por que o arco se sustenta</h2><p>Cada aduela tem forma de cunha. O peso empurra uma contra a outra e quase tudo vira compressão, esforço que o papelão aguenta bem. Esse empurrão também abre os pés do arco: trave as duas bases no chão. Só tire o molde de apoio depois de encaixar a pedra-chave.</p>':''}
+${cols.length?`<h2>Quanto as colunas aguentam</h2><p>Fórmula de McKee, da indústria de caixas: carga = 5,87 × ECT × √(perímetro × espessura).</p>${cols.slice(0,5).map(q=>{const c=column(q,P);return`<div class="calc">${esc(q.nome)}: 5,87 × ${f(c.ect,0)} × √(${f(c.p,2)} × ${f(c.t,4)}) = ${f(c.N,0)} N<br>Uso prudente, um quinto disso: <b>${f(c.N/5/G,0)} kg</b></div>`}).join('')}<p class="small soft">Vale para ondas na vertical, carga centrada e papelão seco. Papelão úmido ou amassado perde boa parte da força. Não use para sentar ou subir.</p>`:''}`};
+
+const tMat=()=>{const q=P.partes[sel];let c='';
+ if(q.tipo=='chapa'){const o=plate(q),A=Math.abs(shoe(o)),fr=q.forma;c=`<div class="calc">${fr=='ret'?`Área = largura × altura = ${f(q.w)} × ${f(q.h)}`:fr=='tri'||fr=='esq'?`Área = base × altura ÷ 2 = ${f(q.w)} × ${f(q.h)} ÷ 2`:fr=='eli'?`Área ≈ π × ${f(q.w/2)} × ${f(q.h/2)} (elipse)`:fr=='tra'?`Área = (${f(q.w)} + ${f(q.w*.72)}) × ${f(q.h)} ÷ 2`:`Ocupa ${f(A/(q.w*q.h)*100,0)}% do retângulo de ${f(q.w)} × ${f(q.h)}`}<br><b>${f(A)} cm²</b></div><div class="calc">Contorno a cortar: <b>${f(perim(o))} cm</b></div>${fr=='esq'?`<div class="calc">Pitágoras: lado inclinado = √(${f(q.w)}² + ${f(q.h)}²) = <b>${f(Math.hypot(q.w,q.h))} cm</b></div>`:''}<p>Para ampliar um desenho livre, use quadriculado: 1 cm no papel vira 10 cm no papelão.</p>`}
+ else{const{B,T,W}=solid(q),r=ring(q.n,q.w,q.d),A1=Math.abs(shoe(r)),t=T.map(a=>[a[0],a[2]]),A2=Math.abs(shoe(t)),Al=W.reduce((s,F)=>s+area3(F),0),tp=q.n==4?q.tp:q.tl,pris=q.tl==100&&tp==100,ap=!topLen(q)&&q.tl<=.5&&tp<=.5,rec=q.d/2*Math.abs(1-tp/100)*(q.n%2?Math.abs(r[0][1])/(q.d/2):1),am=Math.hypot(q.h,rec),AM=Math.abs(shoe(r.map((a,i)=>[(a[0]+t[i][0])/2,(a[1]+t[i][1])/2]))),Vv=q.h/6*(A1+4*AM+A2),reg=Math.abs(perim(r)/q.n-len(sub(r[1],r[0])))<.02*len(sub(r[1],r[0])),n1=nrm(W[0]),n2=nrm(W[1]),df=deg(Math.acos(Math.min(1,dot(n1,n2)))),cu=!ap&&!topLen(q),TA=Al+(q.fundo?A1:0)+(q.tampa&&!ap&&!cu?A2:0),nv=ap?q.n+1:cu?6:2*q.n,na=ap?2*q.n:cu?9:3*q.n,nf=ap?q.n+1:cu?5:q.n+2;
+ c=`<label for="unf"><b>Abrir a peça</b></label><input type="range" id="unf" min="0" max="1" step=".01" value="${unf}"><p class="small soft">Arraste: o sólido vira planificação no modelo 3D.</p>
+<h3>${pris?(q.n==4?'Bloco retangular':'Prisma de '+q.n+' lados'):ap?'Pirâmide de '+q.n+' lados':cu?'Telhado de duas águas (prisma triangular deitado)':'Tronco de pirâmide, '+q.n+' lados'}</h3>
+${pris?'':`<div class="calc">Altura inclinada da frente (Pitágoras)<br>√(${f(q.h)}² + ${f(rec)}²) = <b>${f(am)} cm</b></div>`}
+<div class="calc">Área lateral, soma das ${q.n} faces: ${f(Al,0)} cm²<br>Base: ${f(A1,0)} cm²${ap?'':` · Topo: ${f(A2,0)} cm²`}<br>Papelão desta peça: <b>${f(TA/1e4,3)} m²</b>${q.fundo&&(q.tampa||ap)?'':' (sem '+[q.fundo?'':'fundo',q.tampa||ap?'':'tampa'].filter(Boolean).join(' e ')+')'}</div>
+<div class="calc">Volume = ${pris?`área da base × altura = ${f(A1,0)} × ${f(q.h)}`:ap?`área da base × altura ÷ 3 = ${f(A1,0)} × ${f(q.h)} ÷ 3`:`altura ÷ 6 × (base + 4 × seção do meio + topo)<br>${f(q.h)} ÷ 6 × (${f(A1,0)} + 4 × ${f(AM,0)} + ${f(A2,0)})`}<br><b>${f(Vv/1000)} litros</b></div>
+<div class="calc">${reg?`Ângulo interno da base: (${q.n} − 2) × 180° ÷ ${q.n} = <b>${f((q.n-2)*180/q.n)}°</b><br>`:''}Dobra entre a frente e a face ao lado: <b>${f(df)}°</b> a partir do plano</div>
+<div class="calc">Relação de Euler, peça fechada: V − A + F = 2<br>${nv} − ${na} + ${nf} = <b>${nv-na+nf}</b></div>`}
+ const ar=ph.area/1e4;return`<h2>${esc(q.nome)} em números</h2><label class="small">Peça<select id="msel">${P.partes.map((a,i)=>`<option value="${i}" ${i==sel?'selected':''}>${esc(a.nome)}</option>`).join('')}</select></label><div style="margin-top:12px">${c}</div>
+<h2>Escala do projeto</h2><p>Se a altura muda por um fator k, comprimentos mudam por k e áreas por k².</p>
+${[.1,.5,1,2].map(k=>`<div class="f" style="grid-template-columns:7.5em minmax(0,1fr) 84px"><span>${k==1?'<b>Atual</b>':k==.1?'Maquete 1:10':k==.5?'Metade':'Dobro'}, ${f(ph.H*k,0)} cm</span><i style="display:block;height:16px;background:${k==1?'var(--blue)':'var(--kraft)'};width:${Math.max(.6,k*k/4*100)}%"></i><b>${f(ar*k*k,2)} m²</b></div>`).join('')}`};
+
+const DIC={gigante:'Olhe de longe. Num cortejo, o público vê o boneco a 10 metros ou mais: exagere olhos, nariz e chapéu e deixe os detalhes finos de fora.',robo:'Repita uma forma e quebre a regra uma vez. Só retângulos cansam; um olho redondo chama o olhar.',boi:'O lombo é a tela do boi. Reserve a área lateral para o bordado, as fitas ou a pintura coletiva.',girafa:'O pescoço conduz o olhar de baixo para cima. Diminua as manchas em direção à cabeça para reforçar a subida.',vara:'A silhueta conta a história. Teste contra uma luz: se a figura continua legível em preto, funciona no teatro de sombras.',farol:'Faixas horizontais encurtam a torre; faixas em espiral ou verticais a alongam.',arco:'Alterne duas cores nas aduelas e mude a pedra-chave: a pintura mostra como a força caminha.',fachada:'Pinte luz de um lado só e sombra do outro. O painel plano passa a parecer construção com volume.',pedestal:'O suporte não deve competir com a obra. Uma cor só, próxima da parede, costuma bastar.',vazio:'Comece pela silhueta. Defina a massa maior, depois a média e por fim os detalhes.'};
+const tArte=()=>{const hd=P.partes.find(q=>q.cabeca);let hh=0;if(hd){const y=wfaces(hd,0).flat().map(a=>a[1]);hh=Math.max(...y)-Math.min(...y)}const r=hh?ph.H/hh:0,person=['gigante','robo','vara'].includes(P.mod);return`
+<h2>Paleta</h2><div class="pal">${Object.entries(PAL).map(([k,v])=>`<button data-pal="${k}" aria-pressed="${v.join()==P.pal.join()}"><span class="sw">${v.map(c=>`<i style="background:${c}"></i>`).join('')}</span>${k}</button>`).join('')}</div>
+<h3>Misture a sua</h3><div class="cols">${P.pal.map((c,i)=>`<label>${['Principal','Apoio','Pele','Destaque','Claro','Escuro'][i]}<input type="color" id="pc-${i}" data-pc="${i}" value="${c}"></label>`).join('')}</div>
+<h2>Forma e intenção</h2><p>${DIC[P.mod]||ADR[P.mod].a}</p><p style="margin-top:8px"><button data-do="sil">${sil?'Voltar às cores':'Ver só a silhueta'}</button></p>
+${hh&&person?`<h2>Proporção: ${f(r)} cabeças de altura</h2><div style="display:flex;height:34px;gap:2px;margin:8px 0">${Array.from({length:Math.ceil(r)},(_,i)=>`<i style="flex:${Math.min(1,r-i)};background:${i?'var(--kraft)':'var(--blue)'}"></i>`).join('')}</div><p>Um adulto realista tem cerca de 7,5 cabeças. Com 3 a 5, a figura fica caricata e expressiva, como em muitos bonecos populares. Mude a altura da cabeça e observe o personagem mudar.</p>`:''}
+${ADR[P.mod]?`<h2>Sobre este adereço</h2><p>${ADR[P.mod].i}</p><p style="margin-top:8px"><b>Quem usa:</b> ${ADR[P.mod].u}.</p><p class="small soft" style="margin-top:8px">Referências: ${ADR[P.mod].f}. Fichas completas no <a href="https://gomesreuel.github.io/alinhavo/" target="_blank" rel="noopener" style="color:var(--blue)">catálogo do Alinhavo</a>.</p>`:''}
+${ADR[P.mod]?.g?`<h2>Para pesquisar antes de construir</h2><p style="font-size:19px;line-height:1.35;font-weight:600">${ADR[P.mod].q}</p>
+<h2>Na aula</h2><p>A Lei 11.645/2008 torna obrigatório o estudo da história e da cultura afro-brasileira e indígena no ensino fundamental e médio, em especial em Arte, Literatura e História.</p>
+<ul class="ol"><li><b>É uma réplica de estudo.</b> Não é objeto consagrado nem fantasia. O trabalho trata de história, técnica e estética, sem culto e sem deboche.</li><li><b>Dê nome a quem criou.</b> Diga o povo, a região e a época. Evite “africano” ou “índio” no geral.</li><li><b>Traga gente de dentro.</b> ${['yaci','boure','preaca'].includes(P.mod)?'Convide artistas e lideranças indígenas da região, ou use livros e vídeos feitos por eles.':P.mod=='masai'?'Use livros, vídeos e falas de artistas masai de hoje.':'Convide uma casa de axé ou um pesquisador negro da região.'} Pergunte o que pode ser reproduzido e mostrado.</li><li><b>Respeite as crenças da turma.</b> Quem preferir não construir a peça pode pesquisar, escrever a ficha ou montar a exposição.</li></ul>`:''}
+<h2>Acabamento</h2>
+<h3>Papietagem</h3><p>Três camadas de papel rasgado com cola branca e água (2 para 1). Esconde emendas e endurece. Deixe secar 24 horas entre camadas grossas.</p>
+<h3>Onda à mostra</h3><p>Descasque a capa de um lado do papelão. As ondas viram cabelo, telhado, saia ou escama.</p>
+<h3>Curva sem dobra</h3><p>Risque sulcos paralelos às ondas a cada 1 ou 2 cm e enrole numa garrafa. Serve para cilindros e rostos.</p>
+<h3>Pintura</h3><p>Uma demão de tinta látex branca dos dois lados evita que a chapa empene e deixa as cores mais vivas.</p>`};
+
+/* ===== Encaixes: cena, aba e moldes ===== */
+const ENCC=['#f6ead6','#1f5fbf','#e3261f','#1d1a18'];let encTh=null,raf=0;
+const isE=()=>tab=='enc'||tab=='art',cur=()=>tab=='art'?E.a:E.j,encK=s=>Object.keys(ENC).filter(k=>(ENC[k].sec||'enc')==(s||tab));
+const encT=()=>E.t||MAT[P.mat].t,encW=()=>Math.max(.05,encT()+E.g),encP=k=>ENC[k||cur()].pecas(encT(),encW());
+function encScene(k,u){if(grp)wipe(grp);grp=new THREE.Group();meshes=[];const body=new THREE.Group(),t=encT(),bx=new THREE.Box3(),L=encP(k).filter(a=>!a.so);grp.add(body);
+ for(const a of L){let g;if(a.fio){g=new THREE.CylinderGeometry(.09,.09,1,8)}else if(a.anel)g=new THREE.TorusGeometry(a.anel,.13,10,40);else{const s=new THREE.Shape(a.o.map(v=>new THREE.Vector2(...v)));s.holes=(a.h||[]).map(h=>new THREE.Path(h.map(v=>new THREE.Vector2(...v))));const th=(a.th||t)*.97;g=new THREE.ExtrudeGeometry(s,{depth:th,bevelEnabled:false});g.translate(0,0,-th/2+(a.zl||0))}
+  const o=new THREE.Group();o.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:ENCC[a.c],side:2,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})));if(!a.anel&&!a.fio)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,30),new THREE.LineBasicMaterial({color:0x2a1c0f})));
+  const put=v=>{if(a.fio){const[A,B]=a.e(v).map(V),d=B.clone().sub(A);o.position.copy(A).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());o.scale.set(1,Math.max(.01,d.length()),1);o.updateMatrixWorld(true);return}const p=a.p(v),s=p.s??1;o.position.set(p.x||0,p.y||0,p.z||0);o.rotation.set(rad(p.rx||0),rad(p.ry||0),rad(p.rz||0));o.scale.setScalar(Math.max(s,.001));o.visible=s>.01;o.updateMatrixWorld(true)};
+  for(const v of[0,.25,.5,.75,1]){put(v);bx.expandByObject(o)}put(u);body.add(o)}
+ grp.userData.box=bx;scene.add(grp)}
+function encPlay(){cancelAnimationFrame(raf);const art=tab=='art',per=ENC[cur()].per,T0=tab,k0=cur(),s=()=>{const r=$('eu');if(r)r.value=E.u;build()};if(matchMedia('(prefers-reduced-motion:reduce)').matches){E.u=E.u>.9?0:art?Math.min(1,E.u+.25):1;return s()}
+ let t0;const go=n=>{if(tab!=T0||cur()!=k0)return;t0??=n;const t=(n-t0)/(art?2600:2200),end=art?(per?3:2.25):1;E.u=!art?Math.min(1,t):per?Math.min(t,end)%1:(1-Math.cos(2*Math.PI*Math.min(t,end)))/2;s();if(t<end)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
+function encThumbs(){if(!R)return{};const o={},S=[az,el,zoom,E.t,E.g];[az,el,zoom,E.t,E.g]=[.6,.42,1.1,.4,0];for(const k in ENC){[az,el]=ENC[k].v||[.6,.42];encScene(k,.42);R.setPixelRatio(1);R.setSize(200,200,false);look(200,200);R.render(scene,cam);o[k]=cv.toDataURL('image/png')}[az,el,zoom,E.t,E.g]=S;return o}
+const encMold=k=>encP(k).filter(a=>!a.nm&&!a.fio&&!a.anel&&a.q!==0).map(a=>{const b=box(a.o),m=v=>[v[0]-b[0],v[1]-b[1]];return{n:a.n,qtd:a.q||1,cut:a.o.map(m),holes:(a.h||[]).map(h=>h.map(m)),fold:(a.f||[]).map(l=>l.map(m)),w:b[2]-b[0],h:b[3]-b[1],dir:true,k}});
+function encSVG(a){const d=[a.cut,...a.holes].map(q=>'M'+q.map(v=>v[0].toFixed(2)+','+(a.h-v[1]).toFixed(2)).join('L')+'Z').join('');return`<svg viewBox="-.4 -1.5 ${a.w+2.2} ${a.h+2}" role="img" aria-label="Molde ${a.n}"><path class="cut" fill-rule="evenodd" d="${d}"/>${a.fold.map(l=>`<path class="fold" d="M${l.map(v=>v[0]+','+(a.h-v[1])).join('L')}"/>`).join('')}<text x="${a.w/2}" y="-.45" font-size=".95" text-anchor="middle">${f(a.w,1)}</text><text x="${a.w+.3}" y="${a.h/2+.3}" font-size=".95">${f(a.h,1)}</text></svg>`}
+function encPDF(ks){const D=new window.jspdf.jsPDF({unit:'cm',format:'a4'}),S=pack(ks.flatMap(encMold),18.5,24.5,.6);S.forEach((h,n)=>{if(n)D.addPage();D.setFontSize(10);D.text(`Vinco - moldes de ${tab=='art'?'articulação':'encaixe'} para papelão de ${f(encT(),2)} cm - página ${n+1} de ${S.length}`,1.2,1.2);
+  for(const o of h.it){const X=1.2+o.x,Y=2+o.y,a=o.p,ln=(q,c)=>q.forEach((v,i)=>{const b=q[(i+1)%q.length];if(c||i<q.length-1)D.line(X+v[0],Y+a.h-v[1],X+b[0],Y+a.h-b[1])});D.setDrawColor(0);D.setLineWidth(.03);D.setLineDashPattern([],0);ln(a.cut,1);a.holes.forEach(q=>ln(q,1));D.setDrawColor(18,56,176);D.setLineDashPattern([.2,.15],0);a.fold.forEach(q=>ln(q));D.setLineDashPattern([],0);D.setDrawColor(0);if(a.w>4){D.setFontSize(8);D.text([ENC[a.k].nome,a.n],X+(a.h<2.5?1.25:.4),Y+(a.h<2.5?.7:a.h-1))}}
+  D.setLineWidth(.03);D.line(1.2,28.4,6.2,28.4);D.line(1.2,28.25,1.2,28.55);D.line(6.2,28.25,6.2,28.55);D.setFontSize(8);D.text('Confira: esta linha mede 5 cm',6.5,28.5)});return D.output('blob')}
+const niv=v=>`<span class="niv" role="img" aria-label="${v} de 3">${[1,2,3].map(i=>`<i ${i<=v?'class="on"':''}></i>`).join('')}</span>`;
+const tEnc=()=>{encTh??=(()=>{const o=encThumbs();build();return o})();const J=cur(),art=tab=='art',e=ENC[J],w=encW(),t=encT(),sg=(art?ARTMOD:ENCMOD)[P.mod]||[];return`
+<h2>${art?'Articulações e dobradiças':'Encaixes e travas'}</h2><p class="soft small">${art?'Dobradiças dobram, articulações giram, mecanismos passam o movimento adiante. Escolha uma e veja no modelo 3D.':'Escolha um tipo e veja a montagem no modelo 3D.'}</p>
+<div class="encs" id="encs">${encK().map(k=>[k,ENC[k]]).map(([k,v])=>`<button data-enc="${k}" aria-pressed="${k==J}">${encTh[k]?`<img src="${encTh[k]}" alt="">`:''}<b>${v.nome}</b><span>${v.tipo}</span></button>`).join('')}</div>
+<h2>${e.nome}</h2><p>${e.uso}</p>
+<label for="eu" style="display:block;margin-top:10px"><b>${art?'Mexer':'Soltar e encaixar'}</b></label><input type="range" id="eu" min="0" max="1" step=".01" value="${E.u}">
+${art?`<div class="lv"><div>Aguenta peso${niv(e.carga)}</div><div>Aguenta repetição${niv(e.dura)}</div><div>Movimento<b>${e.mov}</b></div></div>`:`<div class="lv"><div>Segura puxão${niv(e.forca[0])}</div><div>Segura torção${niv(e.forca[1])}</div><div>Desmonta<b>${e.solta}</b></div></div>`}
+<h3>Como fazer</h3><ol class="ol">${e.passos.map(p=>`<li>${p}</li>`).join('')}</ol>
+<h3>Medidas</h3>${art||/costura|rabo|tampa/.test(J)?'':`<div class="calc">Fenda = espessura + folga<br>${f(t,2)} ${E.g<0?'−':'+'} ${f(Math.abs(E.g),2)} = <b>${f(w,2)} cm</b> de largura</div>`}<div class="calc">${e.conta(t,w)}</div>
+<h3>${art?'Por que funciona':'Por que segura'}</h3><p>${e.fis}</p>
+<h2>Acerte para o seu papelão</h2><p class="small soft">Meça a espessura: empilhe 10 pedaços e divida por 10. ${art?'Vale para as abas Encaixes e Articulações.':'Valor para todos os moldes de encaixe.'}</p>
+<div class="two" style="margin-top:8px"><label class="small">Espessura (cm)<input type="number" id="e-t" data-e="t" min="0.1" max="2" step="0.05" value="${+t.toFixed(2)}"></label>${art?'':`<label class="small">Folga da fenda (cm)<input type="number" id="e-g" data-e="g" min="-0.2" max="0.3" step="0.05" value="${E.g}"></label>`}</div>
+<p class="small" style="margin-top:6px">${art?'Furo com 1 mm a mais que o pino gira solto. Se travar, alargue o furo girando um lápis dentro dele.':'Ficou frouxo? Diminua a folga. Rasgou ao entrar? Aumente 0,05 cm.'}</p>
+<h2>Moldes de teste</h2><p class="small soft">Tamanho real, em centímetros. Cole a folha no papelão e corte por cima. Tracejado azul é dobra.</p>
+<div class="pcs" style="margin-top:10px">${encMold(J).map(a=>`<div class="pc"><b>${a.n}</b><div class="small soft">Cortar ${a.qtd}×</div>${encSVG(a)}</div>`).join('')}</div>
+<div class="row" style="margin-top:12px"><button class="main" data-epdf="1">Baixar este molde</button><button data-epdf="all">Baixar os ${encK().length}</button></div>
+${sg.length?`<h2>${art?'Ideias de movimento para':'No projeto'} “${esc(P.nome)}”</h2>${sg.map(([k,o])=>`<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line)"><span style="flex:1 1 170px"><b>${ENC[k].nome}</b>: ${o}</span><button data-enc="${k}">Ver</button></div>`).join('')}<p class="small soft" style="margin-top:8px">${art?'Os moldes do projeto vêm rígidos. Marque os furos e as linhas de giro na peça antes de cortar.':'Os moldes do projeto usam abas de cola. Para trocar uma junção por um destes encaixes, desenhe a fenda na peça antes de cortar.'}</p>`:''}
+<p class="small soft" style="margin-top:14px">As barras são uma comparação prática entre os tipos, não resultado de ensaio.</p>`};
+function encGo(k){tab=ENC[k].sec||'enc';E[tab=='art'?'a':'j']=k;E.u=0;zoom=1;[az,el]=ENC[k].v?ENC[k].v:k=='rabo'||k=='pino'?[.5,.3]:k=='flecha'?[.6,-.38]:[.6,.42];encSave();render();encPlay()}
+const encSave=()=>store.set('vinco.encaixes',{j:E.j,a:E.a,t:E.t,g:E.g});
+
+function steps(){const o=P.partes.map((q,i)=>({q,i,y:Math.min(...wfaces(q,0).flat().map(a=>a[1]))})).sort((a,b)=>a.y-b.y),S=o.filter(a=>a.q.tipo=='solido'),C=o.filter(a=>a.q.tipo=='chapa'),n=q=>pcs.map((a,i)=>a.q==q?i+1:0).filter(Boolean).join(', '),L=[];
+ L.push(['Separe o material',`${sheets.length} ${sheets.length>1?'folhas':'folha'} de papelão (${MAT[P.mat].nome}), régua de metal, lápis, estilete, base de corte, espátula ou caneta sem tinta para vincar, cola branca ou quente, fita crepe e tinta.`]);
+ L.push(['Monte a maquete 1:10','Imprima o PDF em papel grosso e monte. Anote o que mudaria antes de cortar o papelão.']);
+ L.push(['Trace os moldes','Copie as medidas da aba Moldes no papelão. Paredes com as ondas na vertical: é nessa direção que ele aguenta peso. Escreva o número em cada peça.']);
+ L.push(['Corte','Passe o estilete três vezes de leve, sempre para longe da mão que segura a régua. Estilete e cola quente pedem supervisão.']);
+ L.push(['Vinque e dobre',`Pressione a linha tracejada sem cortar e dobre com a régua apoiada. A dobra consome cerca de uma espessura (${f(MAT[P.mat].t*10,0)} mm): faça um teste numa sobra.`]);
+ for(const a of S)L.push([`Feche: ${a.q.nome}${a.q.par?' (2 unidades)':''}`,`Moldes ${n(a.q)}. Cole a aba lateral, prenda com fita até secar${a.q.fundo||a.q.tampa?' e feche '+[a.q.fundo?'o fundo':'',a.q.tampa&&topLen(a.q)?'a tampa':''].filter(Boolean).join(' e ')+' sobre as abas':'. As pontas ficam abertas para o encaixe'}.`]);
+ const m=C.filter(a=>a.q.cam>1);if(m.length)L.push(['Cole as camadas',`${m.map(a=>a.q.nome).join(', ')}: cole com as ondas cruzadas e deixe secar sob peso.`]);
+ if(P.mod=='arco')L.push(['Monte sobre um apoio','Faça um meio círculo de papelão com 50 cm de raio (na escala original) para segurar as aduelas. Encaixe dos pés para o centro e termine pela pedra-chave.'],['Trave os pés','Prenda as duas bases numa tábua ou no chão com fita.']);
+ else if(P.mod=='vara')L.push(['Articule','Fure ombros, cotovelos e quadris e prenda com colchete ou barbante com nó. Deixe folga para o movimento. A aba Articulações mostra batentes e cordões.'],['Prenda a vara','Cole a vara nas costas do tronco, com reforço de fita.']);
+ else if(P.mod=='leque')L.push(['Una as varetas','Fure todas na ponta estreita e prenda com um colchete, com folga para abrir e fechar. Ligue o alto das varetas com uma fita.']);
+ else if(S.length>1)L.push(['Una os volumes de baixo para cima',S.map(a=>a.q.nome).join(' → ')+'. Reforce cada junção por dentro com um triângulo de papelão. A aba Encaixes mostra opções sem cola.']);
+ if(C.length)L.push(['Aplique os recortes',`${C.map(a=>a.q.nome).join(', ')}.`]);
+ if(!P.mao)L.push(['Teste o equilíbrio',`Incline devagar com alguém ao lado. O cálculo prevê tombamento perto de ${f(Math.max(0,ph.ang),0)}°. ${ph.need?`Coloque cerca de ${f(ph.need)} kg de lastro na base.`:''}`]);
+ if(P.uso=='cabeca')L.push(['Prove na cabeça',`Forre o aro com espuma ou feltro, prenda o elástico e teste andando, girando e abaixando.${P.mod=='urso'?' Abra furos amplos para ver e respirar, e nunca deixe quem veste andar sozinho.':''}`]);
+ if(ADR[P.mod]?.g)L.splice(1,0,['Pesquise a peça','Leia a ficha na aba Arte e responda à pergunta de pesquisa em grupo. Anote as fontes.']),L.push(['Escreva a ficha da exposição','Nome da peça, povo e região, material original, material usado, significado, fontes e nomes de quem fez.']);
+ else if(P.uso=='mao')L.push(['Teste em cena','Arredonde pontas e quinas. Ensaie o gesto devagar, com um braço de distância entre as pessoas. Papelão em luta coreografada: toque leve, nunca no rosto.']);
+ if(P.uso=='corpo')L.push(['Prenda no corpo','Faça duas alças de fita larga e um cinto. Ajuste em quem vai usar e teste o passo completo antes da pintura.']);
+ L.push(['Finalize','Papietagem se quiser superfície lisa, fundo branco, cor e detalhes. Guarde longe de umidade.']);return L}
+const tPas=()=>{const L=steps(),d=L.filter(a=>P.ok[a[0]]).length;return`<h2>Passo a passo: ${d} de ${L.length} feitos</h2><div>${L.map((a,i)=>`<label class="step ${P.ok[a[0]]?'ok':''}"><input type="checkbox" id="st-${i}" data-st="${esc(a[0])}" ${P.ok[a[0]]?'checked':''}><div><b>${esc(a[0])}</b><br>${esc(a[1])}</div></label>`).join('')}</div>
+<h2>Para usar em aula</h2><p><b>Antes de construir, a turma prevê.</b> Cada grupo anota onde acha que fica o centro de gravidade e com quantos graus a peça tomba. Depois mede com transferidor e compara com o cálculo.</p>
+<details><summary>Perguntas para os grupos</summary><p>Matemática: quanto papelão a mais se a figura crescer 50%?</p><p>Física: é melhor alargar a base ou pôr lastro?</p><p>Arte: o que a silhueta diz antes das cores?</p></details>
+<details><summary>Habilidades da BNCC, Ensino Médio</summary><p>EM13LGG603: criação autoral em arte.</p><p>EM13MAT309: áreas e volumes de prismas e pirâmides em situações reais.</p><p>EM13MAT201: medições de perímetro, área, volume e massa.</p><p>EM13CNT307: propriedades dos materiais e adequação ao uso.</p></details>`};
+const TABS={montar:['Montar',tMontar],moldes:['Moldes',tMoldes],enc:['Encaixes',tEnc],art:['Articulações',tEnc],fis:['Física',tFis],mat:['Matemática',tMat],arte:['Arte',tArte],pas:['Passos',tPas]};
+
+/* ===== PDF ===== */
+const mini=()=>{const k=psc=='mini5'?.2:.1,L=pieces(scaleP(P,k),19,25,.8);return{L,S:pack(L,19,25,.4),k}};
+const TW=18,TH=25.5;const tiles=a=>[Math.max(1,Math.ceil((a.w-1)/(TW-1))),Math.max(1,Math.ceil((a.h-1)/(TH-1)))];
+function pinfo(){if(psc!='real')return mini().S.length+' página(s) A4. Imprima a 100%, sem ajustar à página.';const n=pcs.reduce((s,a)=>{const t=tiles(a);return s+t[0]*t[1]},1);return n+' páginas A4 para emendar.'+(n>60?' É muita folha: para este tamanho, compensa traçar com régua pelas medidas abaixo.':' Imprima a 100%, sem ajustar à página.')}
+async function save(name,blob){if(window.claude?.use){const d=await claude.use('downloads');if(!d)return toast('O download não está disponível nesta visualização.');try{await d.save({filename:name,data:blob});toast('Arquivo pronto.')}catch{toast('O arquivo não foi salvo.')}}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}
+const slug=t=>(t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'projeto');
+const lat=t=>String(t).replace(/→/g,'>').replace(/[^\x00-\xff]/g,'');
+function makePDF(){const D=new window.jspdf.jsPDF({unit:'cm',format:'a4'});let first=true;const page=()=>{if(!first)D.addPage();first=false;D.setLineDashPattern([],0);D.setTextColor(0)};
+ const dr=(a,X,Y,r)=>{const m=q=>r?[X+q[1],Y+q[0]]:[X+q[0],Y+a.h-q[1]];D.setLineDashPattern([],0);D.setLineWidth(.03);D.setDrawColor(0);for(const c of a.hole?[a.cut,a.hole]:[a.cut])c.forEach((q,i)=>D.line(...m(q),...m(c[(i+1)%c.length])));D.setLineDashPattern([.2,.15],0);D.setDrawColor(18,56,176);D.setLineWidth(.025);a.fold.forEach(l=>D.line(...m(l[0]),...m(l[1])));D.setLineDashPattern([],0);D.setDrawColor(0)};
+ const ruler=y=>{D.setLineWidth(.03);D.line(1,y,6,y);D.line(1,y-.15,1,y+.15);D.line(6,y-.15,6,y+.15);D.setFontSize(8);D.text('Confira: esta linha mede 5 cm',6.3,y+.1)};
+ if(psc!='real'){const{L,S,k}=mini();S.forEach((h,n)=>{page();D.setFontSize(10);D.text(lat(`${P.nome} - maquete 1:${1/k} - página ${n+1} de ${S.length}`),1,1.1);for(const o of h.it){dr(o.p,1+o.x,1.7+o.y,o.r);if(o.w>.9&&o.h>.7){D.setFontSize(Math.min(9,o.w*6));D.text(String(o.i+1),1+o.x+o.w/2,1.7+o.y+o.h/2,{align:'center'})}}ruler(28.3)});
+  page();D.setFontSize(13);D.text('Lista de peças',1,1.6);D.setFontSize(9);let y=2.4;L.forEach((a,i)=>{if(y>28.5){page();y=1.6}D.text(lat(`${i+1}. ${a.nome} - ${a.qtd}x`),1,y);y+=.5})}
+ else{page();D.setFontSize(15);D.text(lat(P.nome),1,1.8);D.setFontSize(9);D.text('Moldes em tamanho real. Imprima a 100%. Folhas vizinhas se sobrepõem 1 cm.',1,2.5);ruler(3.3);let y=4.4;pcs.forEach((a,i)=>{if(y>28.5){page();y=1.6}const t=tiles(a);D.text(lat(`${i+1}. ${a.nome} - cortar ${a.qtd}x - ${f(a.w)} x ${f(a.h)} cm - ${t[0]*t[1]} folha(s)`),1,y);y+=.5});
+  pcs.forEach((a,i)=>{const[nx,ny]=tiles(a);for(let r=0;r<ny;r++)for(let c=0;c<nx;c++){page();const X=1.5-c*(TW-1),Y=1.8-r*(TH-1);dr(a,X,Y,0);D.setFillColor(255,255,255);D.rect(0,0,21,1.8,'F');D.rect(0,1.8+TH,21,3,'F');D.rect(0,0,1.5,29.7,'F');D.rect(1.5+TW,0,3,29.7,'F');D.setDrawColor(170);D.setLineWidth(.01);D.rect(1.5,1.8,TW,TH);D.setFontSize(9);D.text(lat(`${i+1}. ${a.nome} (cortar ${a.qtd}x) - linha ${r+1} de ${ny}, coluna ${c+1} de ${nx}`),1.5,1.2)}})}
+ return D.output('blob')}
+
+/* ===== Eventos ===== */
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;tilt=0;unf=0;isE()?encGo(cur()):(zoom=1,az=.55,el=.18,render());$('tabs').querySelector(`[data-tab=${tab}]`).focus({preventScroll:true})};
+const LIM={n:[3,24],w:[.5,400],d:[.5,400],h:[.5,400],tl:[0,200],tp:[0,200],cam:[1,6],W:[20,400],Hf:[20,400],tab:[.5,10],fw:[0,400],fh:[0,400],lastro:[0,200],rev:[0,2000]};
+$('vPlay').onclick=encPlay;
+$('panel').addEventListener('input',e=>{const t=e.target,k=t.dataset.k||t.dataset.g;
+ if(t.id=='eu'){cancelAnimationFrame(raf);E.u=+t.value;build();return}
+ if(t.id=='tilt'){tilt=+t.value;$('tiltT').innerHTML=tiltTxt();build();return}
+ if(t.id=='unf'){unf=+t.value;build();return}
+ if(t.dataset.pc){P.pal[+t.dataset.pc]=t.value;build();return}
+ if(!k||t.type=='checkbox'||t.tagName=='SELECT')return;const o=t.dataset.g?P:P.partes[sel];
+ if(t.type=='text'){o[k]=t.value;return}
+ if(t.value===''||!Number.isFinite(+t.value))return;let v=+t.value;const l=LIM[k]||[-500,500];if(t.type=='number'&&(v<l[0]||v>l[1]))return;if(k=='n'||k=='cam')v=Math.round(v);o[k]=v;
+ const s=$((t.type=='range'?'n-':'r-')+k);if(s&&s!=t)s.value=v;live()});
+$('panel').addEventListener('change',e=>{const t=e.target,k=t.dataset.k||t.dataset.g,o=t.dataset.g?P:P.partes[sel];
+ if(t.id=='tilt'||t.id=='unf'||t.id=='alt'||t.id=='cab'||t.id=='eu')return;if(t.dataset.e){const v=+t.value;if(t.value===''||v<+t.min||v>+t.max)toast(`Use um valor entre ${f(+t.min)} e ${f(+t.max)} cm.`);else E[t.dataset.e]=v;encSave();const y=scrollY;render();scrollTo(0,y);return}if(t.id=='psc'){psc=t.value;$('pinfo').textContent=pinfo();return}if(t.id=='msel'){sel=+t.value;unf=0;render();return}
+ if(t.dataset.st!=null){P.ok[t.dataset.st]=t.checked}else if(k){if(t.type=='checkbox')o[k]=t.checked;else if(t.tagName=='SELECT')o[k]=t.value;else if(t.type=='text'&&!t.value.trim())o[k]='Peça'}
+ commit();const y=scrollY,id=t.id;render();if(id=='psc')0;scrollTo(0,y);if(id)$(id)?.focus({preventScroll:true});if($('psc'))$('psc').value=psc});
+$('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,q=P.partes[sel],top=skip=>Math.max(0,...P.partes.filter(a=>a!=skip).flatMap(a=>wfaces(a,0).flat().map(v=>v[1]))),min=a=>Math.min(...wfaces(a,0).flat().map(v=>v[1]));
+ if(d.enc){encGo(d.enc);if(!b.closest('#encs'))$('tabs').scrollIntoView({block:'nearest'});return}
+ if(d.epdf){if(!window.jspdf)return toast('O gerador de PDF ainda está carregando.');save((tab=='art'?'articulacao-':'encaixe-')+(d.epdf=='all'?'todos':slug(ENC[cur()].nome))+'.pdf',encPDF(d.epdf=='all'?encK():[cur()]));return}
+ if(d.sel!=null){sel=+d.sel}else if(d.cor!=null)q.c=+d.cor;else if(d.pal)P.pal=PAL[d.pal].slice();
+ else switch(d.do){
+  case'addS':P.partes.push({...novo('vazio').partes[0],nome:'Sólido novo',w:20,d:20,h:20,y:+top().toFixed(1),c:3});sel=P.partes.length-1;break;
+  case'addC':P.partes.push({tipo:'chapa',nome:'Recorte novo',forma:'eli',w:20,h:20,cam:1,x:0,y:+top().toFixed(1),z:0,rx:0,ry:0,rz:0,c:3,par:false});sel=P.partes.length-1;break;
+  case'dup':P.partes.push({...q,nome:q.nome+' (cópia)',cabeca:false,x:q.x+q.w/2,z:q.z});sel=P.partes.length-1;break;
+  case'del':P.partes.splice(sel,1);sel=Math.max(0,sel-1);toast('Peça excluída. Use desfazer para voltar.');break;
+  case'stack':q.y=+(q.y+top(q)-min(q)).toFixed(2);break;case'floor':q.y=+(q.y-min(q)).toFixed(2);break;
+  case'scale':{const h=+$('alt').value;if(!(h>=5&&h<=500))return toast('Use uma altura entre 5 e 500 cm.');P=scaleP(P,h/ph.H);break}
+  case'circ':{const v=+$('cab').value;if(!(v>=40&&v<=75))return toast('Use um contorno entre 40 e 75 cm.');P=scaleP(P,v/(P.circ||58));P.circ=v;break}
+  case'sil':sil=!sil;$('vSil').setAttribute('aria-pressed',sil);break;
+  case'pdf':if(!window.jspdf)return toast('O gerador de PDF ainda está carregando.');save(slug(P.nome)+(psc=='real'?'-tamanho-real':'-maquete')+'.pdf',makePDF());return;
+  default:return}
+ commit();const y=scrollY;render();if($('psc'))$('psc').value=psc;scrollTo(0,y)});
+$('nome').oninput=e=>{P.nome=e.target.value;store.set('vinco.atual',P)};$('nome').onchange=e=>{if(!P.nome.trim())P.nome='Projeto';e.target.value=P.nome;commit()};
+$('bUn').onclick=()=>{if(hi>0){P=JSON.parse(hist[--hi]);render()}};$('bRe').onclick=()=>{if(hi<hist.length-1){P=JSON.parse(hist[++hi]);render()}};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'&&!/text|number/.test(e.target.type||'')){e.preventDefault();$(e.shiftKey?'bRe':'bUn').click()}});
+const tog=(id,fn)=>$(id).onclick=()=>{const v=fn();$(id).setAttribute('aria-pressed',v);build()};tog('vCg',()=>cg=!cg);tog('vSil',()=>sil=!sil);tog('vHum',()=>hum=!hum);$('vFit').onclick=()=>{zoom=1;az=.55;el=.18;draw()};
+const dlg=$('dlg');let TH_=null;
+$('bMod').onclick=()=>{TH_=TH_||thumbs();dlg.innerHTML=`<h2>Escolha um ponto de partida</h2><p class="soft">Todos podem ser modificados peça por peça. O projeto atual pode ser recuperado com desfazer.</p><p style="margin-top:8px"><button data-j="hAd">Adereços de cena</button> <button data-j="hEs">Matrizes africanas e povos originários</button></p>${[['Bonecos e estruturas',k=>!ADR[k]],['Adereços de cena, do catálogo do Alinhavo',k=>ADR[k]&&!ADR[k].g],['Matrizes africanas e povos originários: objetos de estudo',k=>ADR[k]?.g]].map(([t,q])=>`<h3 id="${q('oxe')?'hEs':q('coroa')?'hAd':'hBo'}">${t}</h3><div class="mods">${Object.entries(MODELOS).filter(([k])=>q(k)).map(([k,v])=>`<button data-m="${k}">${TH_[k]?`<img src="${TH_[k]}" alt="">`:''}<span>${v[0]}</span><span class="small soft">${v[1]}</span></button>`).join('')}</div>`).join('')}<p class="small soft">São réplicas de estudo, para pesquisar e expor com contexto. A aba Arte de cada peça traz a origem, as fontes e uma pergunta de pesquisa.</p><p></p><button data-x>Fechar</button>`;dlg.showModal()};
+const all=()=>store.get('vinco.projetos',[]);
+function saved(){const L=all();dlg.innerHTML=`<h2>Projetos salvos</h2><p class="soft">Ficam neste navegador. Para levar a outro aparelho, baixe o arquivo.</p><div class="row" style="margin:12px 0"><button class="main" data-sv>Salvar “${esc(P.nome)}”</button><button data-ex>Baixar arquivo</button><label class="btn">Abrir arquivo<input type="file" id="imp" accept=".json,application/json" style="position:absolute;opacity:0;width:1px"></label></div>${L.length?L.map((o,i)=>`<div class="row" style="border-top:1px solid var(--line);padding:8px 0"><b style="flex:1 1 140px">${esc(o.nome)}</b><button data-op="${i}">Abrir</button><button data-rm="${i}">Excluir</button></div>`).join(''):'<p>Nenhum projeto salvo ainda.</p>'}<div style="margin-top:14px"><button data-x>Fechar</button></div>`;if(!dlg.open)dlg.showModal()}
+$('bProj').onclick=saved;
+dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('x'in d)dlg.close();else if('j'in d)$(d.j).scrollIntoView();else if(d.m){dlg.close();tab='montar';P=novo(d.m);hum=!!P.uso&&P.uso!='mao';$('vHum').setAttribute('aria-pressed',hum);load(P)}
+ else if('sv'in d){const L=all(),i=L.findIndex(o=>o.id==P.id);if(i>=0)L[i]=P;else L.unshift(P);toast(store.set('vinco.projetos',L)?'Projeto salvo.':'O navegador não deixou salvar. Baixe o arquivo.');saved()}
+ else if('ex'in d)save(slug(P.nome)+'.json',new Blob([JSON.stringify(P,null,1)],{type:'application/json'}));
+ else if(d.op){dlg.close();try{load(clean(all()[+d.op]))}catch{toast('Não foi possível abrir este projeto.')}}
+ else if(d.rm){if(b.dataset.c){const L=all();L.splice(+d.rm,1);store.set('vinco.projetos',L);saved()}else{b.dataset.c=1;b.textContent='Confirmar?'}}};
+dlg.onchange=async e=>{if(e.target.id!='imp')return;try{load(clean(JSON.parse(await e.target.files[0].text())));dlg.close();toast('Projeto aberto.')}catch{toast('Este arquivo não é um projeto do Vinco.')}};
+/* ===== Início ===== */
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({P,tab,sel,E}));
+const start=d=>{const e=d?.E||store.get('vinco.encaixes',{});if(ENC[e.j]&&!ENC[e.j].sec)E.j=e.j;if(ENC[e.a]?.sec)E.a=e.a;if(+e.t>=.1&&+e.t<=2)E.t=+e.t;if(Math.abs(+e.g)<=.3)E.g=+e.g;let o=null;try{o=clean(d?.P||store.get('vinco.atual',null))}catch{}if(TABS[d?.tab])tab=d.tab;load(o||novo('gigante'));if(d?.sel!=null){sel=d.sel;render()}};
+if(hot?.ready)hot.ready(start);else start(hot?.data??{});
+}
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol=="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
