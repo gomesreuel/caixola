@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vinco: estruturas e bonecos de papelão</title>
+<title>Caixola: estruturas e bonecos de papelão</title>
 <meta name="description" content="Planeje e construa estruturas, bonecos e adereços de papelão: molde em tamanho real, encaixes, articulações e as contas de matemática e física de cada peça.">
 <meta name="theme-color" content="#d2a56c">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="Vinco: estruturas e bonecos de papelão">
+<meta property="og:title" content="Caixola: estruturas e bonecos de papelão">
 <meta property="og:description" content="Planeje e construa estruturas, bonecos e adereços de papelão: molde em tamanho real, encaixes, articulações e as contas de matemática e física de cada peça.">
-<meta property="og:url" content="https://gomesreuel.github.io/vinco/">
-<meta property="og:image" content="https://gomesreuel.github.io/vinco/og.png">
+<meta property="og:url" content="https://gomesreuel.github.io/caixola/">
+<meta property="og:image" content="https://gomesreuel.github.io/caixola/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://gomesreuel.github.io/vinco/">
+<link rel="canonical" href="https://gomesreuel.github.io/caixola/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -98,7 +98,7 @@ details{margin:14px 0;border-top:1px solid var(--line);padding-top:8px}summary{c
 .ol{margin:4px 0;padding-left:22px}.ol li{margin:4px 0}[hidden]{display:none!important}
 </style>
 <header>
-<h1>Vinco</h1>
+<h1>Caixola</h1>
 <input type="text" id="nome" aria-label="Nome do projeto" maxlength="60">
 <div class="row">
 <button class="main" id="bMod">Modelos</button><button id="bProj">Salvos</button>
@@ -118,8 +118,8 @@ details{margin:14px 0;border-top:1px solid var(--line);padding-top:8px}summary{c
 <div id="panel" role="tabpanel"></div>
 </section>
 </div>
-<footer style="background:var(--kraft);padding:18px max(16px,3vw);font-size:15px"><b>Vinco</b> 1.1.0, por Reuel Gomes da Silva. Ferramenta livre e gratuita, feita com mediação do Claude (Anthropic). Código MIT; textos CC BY-SA 4.0. <a style="color:inherit" href="https://doi.org/10.5281/zenodo.25810912">DOI 10.5281/zenodo.25810912</a><br>
-<a style="color:inherit" href="https://gomesreuel.github.io/moda/">Todas as ferramentas do MODA</a> · <a style="color:inherit" href="https://gomesreuel.github.io/alinhavo/">Alinhavo</a> · <a style="color:inherit" href="https://github.com/gomesreuel/vinco">Código no GitHub</a> · reuel.aulas@gmail.com</footer>
+<footer style="background:var(--kraft);padding:18px max(16px,3vw);font-size:15px"><b>Caixola</b> 1.2.0, por Reuel Gomes da Silva. Ferramenta livre e gratuita, feita com mediação do Claude (Anthropic). Código MIT; textos CC BY-SA 4.0. <a style="color:inherit" href="https://doi.org/10.5281/zenodo.25810912">DOI 10.5281/zenodo.25810912</a><br>
+<a style="color:inherit" href="https://gomesreuel.github.io/moda/">Todas as ferramentas do MODA</a> · <a style="color:inherit" href="https://gomesreuel.github.io/alinhavo/">Alinhavo</a> · <a style="color:inherit" href="https://github.com/gomesreuel/caixola">Código no GitHub</a> · reuel.aulas@gmail.com</footer>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden></div>
 <script id="geo">
@@ -766,7 +766,7 @@ function encPlay(){cancelAnimationFrame(raf);const art=tab=='art',per=ENC[cur()]
 function encThumbs(){if(!R)return{};const o={},S=[az,el,zoom,E.t,E.g,E.c];[az,el,zoom,E.t,E.g,E.c]=[.6,.42,1.1,.4,0,58];for(const k in ENC){[az,el]=ENC[k].v||[.6,.42];encScene(k,ENC[k].sec=='sup'||ENC[k].sec=='emp'?1:.42);R.setPixelRatio(1);R.setSize(200,200,false);look(200,200);R.render(scene,cam);o[k]=cv.toDataURL('image/png')}[az,el,zoom,E.t,E.g,E.c]=S;return o}
 const encMold=k=>encP(k).filter(a=>!a.nm&&!a.fio&&!a.anel&&!a.ar&&a.q!==0).flatMap(a=>{if(a.sol)return pieces({partes:[{tipo:'solido',nome:a.n,par:false,...a.sol}]},18.4,24.4,1.2).map(m=>({n:m.nome,qtd:m.qtd*(a.q||1),cut:m.cut,holes:[],fold:m.fold,w:m.w,h:m.h,dir:true,k}));if(a.cin){const e=a.fecha?4:3,L=a.n=='Faixa da testa'?E.c+5:comp(a.pts)+(a.fecha?4:6);return{n:a.n,qtd:a.q||1,cut:rc(0,0,L,a.w),holes:[],fold:a.fecha?[[[L-e,0],[L-e,a.w]]]:[[[e,0],[e,a.w]],[[L-e,0],[L-e,a.w]]],w:L,h:a.w,dir:true,k}}const b=box(a.o),m=v=>[v[0]-b[0],v[1]-b[1]];return{n:a.n,qtd:a.q||1,cut:a.o.map(m),holes:(a.h||[]).map(h=>h.map(m)),fold:(a.f||[]).map(l=>l.map(m)),w:b[2]-b[0],h:b[3]-b[1],dir:true,k}});
 function encSVG(a){const z=Math.max(1,Math.max(a.w,a.h)/18),d=[a.cut,...a.holes].map(q=>'M'+q.map(v=>v[0].toFixed(2)+','+(a.h-v[1]).toFixed(2)).join('L')+'Z').join('');return`<svg viewBox="${-.4*z} ${-1.5*z} ${a.w+3*z} ${a.h+2*z}" role="img" aria-label="Molde ${a.n}"><path class="cut" fill-rule="evenodd" d="${d}"/>${a.fold.map(l=>`<path class="fold" d="M${l.map(v=>v[0]+','+(a.h-v[1])).join('L')}"/>`).join('')}<text x="${a.w/2}" y="${-.45*z}" font-size="${.95*z}" text-anchor="middle">${f(a.w,1)}</text><text x="${a.w+.3*z}" y="${a.h/2+.3*z}" font-size="${.95*z}">${f(a.h,1)}</text></svg>`}
-function encPDF(ks){const D=new window.jspdf.jsPDF({unit:'cm',format:'a4'}),S=pack(ks.flatMap(encMold).map(a=>tab=='emp'?{...a,n:a.n+' (cortar '+a.qtd+'x)',qtd:1}:a).filter(a=>!supBig(a)).flatMap(encParte),18.5,24.5,.6);S.forEach((h,n)=>{if(n)D.addPage();D.setFontSize(10);D.text(`Vinco - moldes de ${tab=='emp'?'módulo':tab=='sup'?'suporte':tab=='art'?'articulação':'encaixe'} para papelão de ${f(encT(),2)} cm - página ${n+1} de ${S.length}`,1.2,1.2);
+function encPDF(ks){const D=new window.jspdf.jsPDF({unit:'cm',format:'a4'}),S=pack(ks.flatMap(encMold).map(a=>tab=='emp'?{...a,n:a.n+' (cortar '+a.qtd+'x)',qtd:1}:a).filter(a=>!supBig(a)).flatMap(encParte),18.5,24.5,.6);S.forEach((h,n)=>{if(n)D.addPage();D.setFontSize(10);D.text(`Caixola - moldes de ${tab=='emp'?'módulo':tab=='sup'?'suporte':tab=='art'?'articulação':'encaixe'} para papelão de ${f(encT(),2)} cm - página ${n+1} de ${S.length}`,1.2,1.2);
   for(const o of h.it){const X=1.2+o.x,Y=2+o.y,a=o.p,ln=(q,c)=>q.forEach((v,i)=>{const b=q[(i+1)%q.length];if(c||i<q.length-1)D.line(X+v[0],Y+a.h-v[1],X+b[0],Y+a.h-b[1])});D.setDrawColor(0);D.setLineWidth(.03);D.setLineDashPattern([],0);ln(a.cut,1);a.holes.forEach(q=>ln(q,1));D.setDrawColor(18,56,176);D.setLineDashPattern([.2,.15],0);a.fold.forEach(q=>ln(q));D.setLineDashPattern([],0);D.setDrawColor(0);if(a.w>4&&a.w<6&&a.h>8){D.setFontSize(8);D.text(ENC[a.k].nome+' - '+a.n,X+a.w/2,Y+a.h-1,{angle:90})}else if(a.w<=4&&a.h>8){D.setFontSize(7);D.text(ENC[a.k].nome+' - '+a.n,X+a.w/2+.1,Y+a.h-.6,{angle:90})}else if(a.w>4){D.setFontSize(8);D.text([ENC[a.k].nome,a.n],X+(a.h<2.5?1.25:.4),Y+(a.h<2.5?.7:a.h-1))}}
   D.setLineWidth(.03);D.line(1.2,28.4,6.2,28.4);D.line(1.2,28.25,1.2,28.55);D.line(6.2,28.25,6.2,28.55);D.setFontSize(8);D.text('Confira: esta linha mede 5 cm',6.5,28.5)});return D.output('blob')}
 const niv=v=>`<span class="niv" role="img" aria-label="${v} de 3">${[1,2,3].map(i=>`<i ${i<=v?'class="on"':''}></i>`).join('')}</span>`;
@@ -944,7 +944,7 @@ dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.datase
  else if('ex'in d)save(slug(P.nome)+'.json',new Blob([JSON.stringify(P,null,1)],{type:'application/json'}));
  else if(d.op){dlg.close();try{load(clean(all()[+d.op]))}catch{toast('Não foi possível abrir este projeto.')}}
  else if(d.rm){if(b.dataset.c){const L=all();L.splice(+d.rm,1);store.set('vinco.projetos',L);saved()}else{b.dataset.c=1;b.textContent='Confirmar?'}}};
-dlg.onchange=async e=>{if(e.target.id!='imp')return;try{load(clean(JSON.parse(await e.target.files[0].text())));dlg.close();toast('Projeto aberto.')}catch{toast('Este arquivo não é um projeto do Vinco.')}};
+dlg.onchange=async e=>{if(e.target.id!='imp')return;try{load(clean(JSON.parse(await e.target.files[0].text())));dlg.close();toast('Projeto aberto.')}catch{toast('Este arquivo não é um projeto do Caixola.')}};
 /* ===== Início ===== */
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({P,tab,sel,E}));
 const start=d=>{const e=d?.E||store.get('vinco.encaixes',{});if(ENC[e.j]&&!ENC[e.j].sec)E.j=e.j;if(ENC[e.a]?.sec=='art')E.a=e.a;if(ENC[e.s]?.sec=='sup')E.s=e.s;if(+e.c>=40&&+e.c<=75)E.c=+e.c;if(ENC[e.i]?.sec=='emp')E.i=e.i;if(e.q)for(const k in PQ){const v=+e.q[k];if(v>=PQ[k][1]&&v<=PQ[k][2])E.q[k]=k=='n'?Math.round(v):v}if(BWG[e.b])E.b=+e.b;if(+e.p>=50&&+e.p<=20000)E.p=+e.p;if(+e.t>=.1&&+e.t<=2)E.t=+e.t;if(Math.abs(+e.g)<=.3)E.g=+e.g;let o=null;try{o=clean(d?.P||store.get('vinco.atual',null))}catch{}if(TABS[d?.tab])tab=d.tab;load(o||novo('gigante'));if(d?.sel!=null){sel=d.sel;render()}};

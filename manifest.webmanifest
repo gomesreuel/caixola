@@ -1,9 +1,9 @@
 {
-  "name": "Vinco: estruturas e bonecos de papelão",
-  "short_name": "Vinco",
+  "name": "Caixola: estruturas e bonecos de papelão",
+  "short_name": "Caixola",
   "description": "Planeje e construa estruturas, bonecos e adereços de papelão: molde em tamanho real, encaixes, articulações e as contas de matemática e física de cada peça.",
   "lang": "pt-BR",
-  "id": "/vinco/",
+  "id": "/caixola/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
