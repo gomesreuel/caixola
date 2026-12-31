@@ -1,5 +1,7 @@
 # Vinco
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25810912.svg)](https://doi.org/10.5281/zenodo.25810912)
+
 **Estruturas, bonecos e adereços de papelão, com matemática, física e arte.**
 
 Vinco é um aplicativo web gratuito para planejar e construir com papelão. Escolha um modelo em 3D, mude as medidas e receba moldes, contas e passo a passo.
@@ -39,7 +41,7 @@ Bibliotecas incluídas: three.js r128 e jsPDF 2.5.1, ambas sob licença MIT.
 
 ## Como citar
 
-Silva, Reuel Gomes da. *Vinco: planejamento e construção de estruturas e bonecos de papelão*. 2026. https://gomesreuel.github.io/vinco/
+Silva, Reuel Gomes da. *Vinco: planejamento e construção de estruturas e bonecos de papelão*. Zenodo, 2026. DOI: [10.5281/zenodo.25810912](https://doi.org/10.5281/zenodo.25810912) (todas as versões).
 
 ## Licença
 
