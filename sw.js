@@ -1,5 +1,5 @@
 // Vinco — funcionamento offline
-const CACHE = 'vinco-v1';
+const CACHE = 'vinco-v2';
 const CORE = ["./", "index.html", "vendor/three.min.js", "vendor/jspdf.umd.min.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png"];
 
 self.addEventListener('install', e => {

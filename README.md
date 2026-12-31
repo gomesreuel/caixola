@@ -14,10 +14,12 @@ Acesse: https://gomesreuel.github.io/vinco/
 2. **Moldes:** planificação com abas de cola, plano de corte nas folhas e PDF em tamanho real ou maquete 1:10 e 1:5.
 3. **Encaixes:** 11 encaixes, travas e reforços animados, com molde de teste.
 4. **Articulações:** 14 dobradiças, articulações e mecanismos que se movem na tela.
-5. **Física:** centro de gravidade, tombamento, lastro, vento e carga das colunas.
-6. **Matemática:** áreas, volumes, Pitágoras, ângulos, relação de Euler e escala, com as medidas da peça.
-7. **Arte:** paletas, silhueta, proporção e acabamento.
-8. **Passos:** lista de construção para marcar.
+5. **Suportes:** 11 armações de papelão e arame galvanizado para prender adereços à cabeça, com lista de arame por bitola.
+6. **Empilhar:** 10 módulos empilháveis e simulador de equilíbrio e carga da pilha.
+7. **Física:** centro de gravidade, tombamento, lastro, vento e carga das colunas.
+8. **Matemática:** áreas, volumes, Pitágoras, ângulos, relação de Euler e escala, com as medidas da peça.
+9. **Arte:** paletas, silhueta, proporção e acabamento.
+10. **Passos:** lista de construção para marcar.
 
 ## Instalar no celular ou tablet
 
@@ -30,7 +32,7 @@ Depois da primeira visita, o app abre sem internet. Os projetos ficam salvos no 
 
 - Peso, vento e resistência são estimativas com valores típicos de papelão, não ensaio técnico. Não use as peças para sentar ou subir.
 - As barras que comparam encaixes e articulações são avaliação prática.
-- Estilete e cola quente pedem supervisão.
+- Estilete, arame e cola quente pedem supervisão. Os limites de peso dos suportes de cabeça são recomendação, não norma.
 - As peças de matriz africana e indígena são réplicas de estudo, em apoio à Lei 11.645/2008. Não são objetos consagrados nem fantasia.
 
 ## Fontes

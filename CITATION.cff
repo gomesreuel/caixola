@@ -10,8 +10,8 @@ license: MIT
 doi: "10.5281/zenodo.25810912"
 url: "https://gomesreuel.github.io/vinco/"
 repository-code: "https://github.com/gomesreuel/vinco"
-version: "1.0.0"
-date-released: "2026-12-30"
+version: "1.1.0"
+date-released: "2026-12-31"
 keywords:
   - papelão
   - planificação de sólidos
