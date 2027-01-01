@@ -1,5 +1,5 @@
 // Caixola — funcionamento offline
-const CACHE = 'caixola-v1';
+const CACHE = 'caixola-v2';
 const CORE = ["./", "index.html", "vendor/three.min.js", "vendor/jspdf.umd.min.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png"];
 
 self.addEventListener('install', e => {

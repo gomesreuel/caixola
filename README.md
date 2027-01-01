@@ -16,12 +16,13 @@ Até a versão 1.1.0, o aplicativo se chamava **Vinco**. O DOI é o mesmo.
 2. **Moldes:** planificação com abas de cola, plano de corte nas folhas e PDF em tamanho real ou maquete 1:10 e 1:5.
 3. **Encaixes:** 11 encaixes, travas e reforços animados, com molde de teste.
 4. **Articulações:** 14 dobradiças, articulações e mecanismos que se movem na tela.
-5. **Suportes:** 11 armações de papelão e arame galvanizado para prender adereços à cabeça, com lista de arame por bitola.
-6. **Empilhar:** 10 módulos empilháveis e simulador de equilíbrio e carga da pilha.
-7. **Física:** centro de gravidade, tombamento, lastro, vento e carga das colunas.
-8. **Matemática:** áreas, volumes, Pitágoras, ângulos, relação de Euler e escala, com as medidas da peça.
-9. **Arte:** paletas, silhueta, proporção e acabamento.
-10. **Passos:** lista de construção para marcar.
+5. **Máscaras:** 11 máscaras articuláveis com elástico, cordão, alavanca, atrito ou velcro, com bichos prontos (pássaro, tucano, jacaré, boi, onça e cinco orelhas), experimento de alavanca e roteiro de pesquisa para a turma.
+6. **Suportes:** 12 armações de papelão e arame galvanizado para prender adereços à cabeça, incluindo a cabeça de molde em tamanho real, com lista de arame por bitola.
+7. **Empilhar:** 10 módulos empilháveis e simulador de equilíbrio e carga da pilha.
+8. **Física:** centro de gravidade, tombamento, lastro, vento e carga das colunas.
+9. **Matemática:** áreas, volumes, Pitágoras, ângulos, relação de Euler e escala, com as medidas da peça.
+10. **Arte:** paletas, silhueta, proporção e acabamento.
+11. **Passos:** lista de construção para marcar.
 
 ## Instalar no celular ou tablet
 
